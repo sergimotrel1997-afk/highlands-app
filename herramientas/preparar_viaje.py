@@ -21,10 +21,10 @@ CACHE = os.path.join(AQUI, ".cache")
 UA = {"User-Agent": "viajes-app/1.0"}
 
 
-def get(url, dest=None, tries=4):
+def get(url, dest=None, tries=4, data=None, timeout=120):
     for t in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=UA), timeout=timeout) as r:
                 data = r.read()
             if dest:
                 os.makedirs(os.path.dirname(dest), exist_ok=True)
@@ -197,9 +197,10 @@ def pois(v, R):
     W, S, E, N = v.box
     q = f'[out:json][timeout:120];(nwr["amenity"="fuel"]({S},{W},{N},{E});nwr["amenity"="toilets"]({S},{W},{N},{E}););out center tags;'
     raw = None
-    for srv in ("https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"):
+    for srv in ("https://overpass-api.de/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+                "https://overpass.kumi.systems/api/interpreter"):
         try:
-            raw = json.loads(get(srv + "?data=" + urllib.parse.quote(q), tries=2)); break
+            raw = json.loads(get(srv, data=urllib.parse.urlencode({"data": q}).encode(), tries=2, timeout=60)); break
         except Exception as e:
             print("  Overpass no responde en", srv, "-", e)
     if raw is None:
