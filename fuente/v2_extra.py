@@ -16,3 +16,4 @@ R+=[
 R+=[('const d=done[s.k],isSel=sel==s.k;','const d=isDone(s.k),sk=isSkip(s.k),isSel=sel==s.k;'),
 ('fill="${d?"var(--ok)":col[s.l]}"','fill="${d?"var(--ok)":sk?"var(--mute)":col[s.l]}"'),
 ('${d?"✓":i+1}','${d?"✓":sk?"–":i+1}')]
+R+=[('const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};','try{if(!localStorage.getItem(KEY)){const o=localStorage.getItem("highlands-2026-v1");if(o){done=JSON.parse(o)||{};localStorage.setItem(KEY,o)}}}catch(e){}\nconst save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};')]

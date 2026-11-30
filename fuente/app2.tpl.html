@@ -236,6 +236,7 @@ DAYS[1].stops.forEach((s,i)=>s.k="dia2-"+(i+1));DAYS[0].stops.forEach((s,i)=>s.k
 const OFF={state:"none",msg:"En este enlace la app no se puede guardar para abrirla sin red: abridla con cobertura y dejad la pestaña abierta."};
 const KEY="highlands-2026-v2";let done={};
 try{done=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){done={}}
+try{if(!localStorage.getItem(KEY)){const o=localStorage.getItem("highlands-2026-v1");if(o){done=JSON.parse(o)||{};localStorage.setItem(KEY,o)}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
 let cur=null,sel=null,confirmReset=false;
 const $=id=>document.getElementById(id);
