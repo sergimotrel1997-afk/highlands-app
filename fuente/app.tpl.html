@@ -16,7 +16,7 @@
 --band:#1b2a5c;--bandInk:#ffffff;
 --sea:light-dark(#c4dfe9,#0e2233);--land:light-dark(#f6f4ee,#1a2432);--coast:light-dark(#9fbcc8,#2b4054);--loch:light-dark(#8fc0d6,#1e4864);
 --day:light-dark(#d99400,#f3b52a);--dusk:light-dark(#c03a7c,#e563a0);--night:light-dark(#2d4597,#8299ff);
---ok:light-dark(#18794e,#4cc38a);--acc:var(--dusk)}
+--ok:light-dark(#18794e,#4cc38a);--amb:light-dark(#a35c00,#f0a040);--bad:light-dark(#b42318,#ff7b6e);--fuel:light-dark(#0f766e,#2dd4bf);--wc:light-dark(#6d28d9,#a78bfa);--acc:var(--dusk)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -104,6 +104,34 @@ ol.stops{list-style:none;margin:0;padding:0}
 .tips .chk input{margin-top:1px;flex:0 0 auto}
 .small{font-size:13px;color:var(--mute);margin-top:18px}
 .confirm{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.layers{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 70px)}
+.lay{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:4px 10px;border-radius:20px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 92%,transparent);font-size:13px;font-weight:600;cursor:pointer}
+.lay.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lay i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.li-f{background:var(--fuel)}.li-w{background:var(--wc)}.li-s{background:var(--day);clip-path:polygon(50% 0,61% 38%,100% 38%,69% 61%,80% 100%,50% 76%,20% 100%,31% 61%,0 38%,39% 38%)}
+.poi text{fill:#fff;stroke:none;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.poi rect{cursor:pointer}
+.star{fill:var(--day);stroke:var(--land)}
+.poibox{position:absolute;left:10px;right:60px;bottom:46px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 2px 10px #0003;font-size:15px;max-width:360px}
+.mute{color:var(--mute)}
+.zhint{position:absolute;left:10px;bottom:48px;font-size:12.5px;font-weight:600;background:color-mix(in srgb,var(--card) 88%,transparent);padding:3px 8px;border-radius:8px}
+.wx{margin-top:8px;font-size:14.5px;color:var(--mute)}
+.wx b{color:var(--ink);font-weight:600}
+.livebar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:16px 0 0;font-size:14px;color:var(--mute)}
+.livebar .btn{min-height:36px;padding:4px 12px;font-size:14px}
+.btn[disabled]{opacity:.5;cursor:default}
+.panel{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;background:var(--card)}
+.panel h3{font:700 20px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
+.plist{list-style:none;margin:0;padding:0}
+.plist li{padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.plist li:last-child{border-bottom:0}
+.pn{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.pv{margin-top:3px}
+.rd{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:20px;white-space:nowrap}
+.rd.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.rd.amb{background:color-mix(in srgb,var(--amb) 18%,transparent);color:var(--amb)}
+.rd.red{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.kp{font:700 22px/1 "Barlow Condensed",sans-serif;margin-left:auto}
 @media(min-width:900px){
 .main{grid-template-rows:none;grid-template-columns:minmax(0,1.15fr) minmax(380px,1fr)}
 .mapwrap{border-bottom:0;border-right:1px solid var(--line)}
@@ -121,7 +149,7 @@ ol.stops{list-style:none;margin:0;padding:0}
 <div class="main" id="main">
   <div class="mapwrap" id="mapwrap">
     <svg id="map" aria-label="Mapa de la ruta"><g id="g-base"></g><g id="g-legs"></g><g id="g-lab"></g><g id="g-mk"></g></svg>
-    <div class="mapctl"><button id="zin" aria-label="Acercar">+</button><button id="zout" aria-label="Alejar">−</button><button id="zfit" aria-label="Ver la ruta entera" style="font-size:15px">⤢</button></div>
+    <div class="layers" id="layers"></div><div class="poibox" id="poibox" hidden></div><div class="zhint" id="zhint" hidden>Acercad para ver gasolineras y baños</div><div class="mapctl"><button id="zin" aria-label="Acercar">+</button><button id="zout" aria-label="Alejar">−</button><button id="zfit" aria-label="Ver la ruta entera" style="font-size:15px">⤢</button></div>
     <div class="legend"><span><i style="background:var(--day)"></i>Con luz</span><span><i style="background:var(--dusk)"></i>Atardecer</span><span><i style="background:var(--night)"></i>De noche</span></div>
   </div>
   <div class="list" id="list"><div class="inner" id="content"></div></div>
@@ -221,7 +249,7 @@ function setVB(){svg.setAttribute("viewBox",`${view.x} ${view.y} ${view.w} ${vie
 function fitTo(pts){
   const W=svg.clientWidth||400,H=svg.clientHeight||300;if(!pts.length)return;
   const x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));
-  const L=26,R=62,T=26,B=56,w=Math.max(x1-x0,20),h=Math.max(y1-y0,20);
+  const L=26,R=62,T=62,B=74,w=Math.max(x1-x0,20),h=Math.max(y1-y0,20);
   const k=Math.max(w/(W-L-R),h/(H-T-B));
   view={x:x0-L*k-((W-L-R)*k-w)/2,y:y0-T*k-((H-T-B)*k-h)/2,w:W*k,h:H*k};setVB()}
 function legPts(d){return d.slice(1).split(" ").map(s=>s.split(",").map(Number))}
@@ -255,18 +283,20 @@ function drawOverlay(){
       const d=done[s.k],isSel=sel==s.k;
       mk+=`<g class="mk${isSel?" sel":""}" data-k="${s.k}"><circle cx="${p[0]}" cy="${p[1]}" r="${(isSel?14:r/u)*u}" fill="${d?"var(--ok)":col[s.l]}" stroke-width="${2*u}"/>${isSel?`<circle class="ring" cx="${p[0]}" cy="${p[1]}" r="${18*u}" stroke-width="${2.5*u}"/>`:""}<text x="${p[0]}" y="${p[1]}" font-size="${(isSel?14:12)*u}">${d?"✓":i+1}</text></g>`});
     const ab=day.stops.find(s=>s.altPt);if(ab){const p=GEO.pts[ab.altPt];mk+=`<g class="mk" data-k="${ab.k}"><circle cx="${p[0]}" cy="${p[1]}" r="${9*u}" fill="var(--night)" stroke-width="${2*u}" opacity=".8"/><text x="${p[0]}" y="${p[1]}" font-size="${11*u}">A</text></g><text class="town" x="${p[0]+12*u}" y="${p[1]+16*u}" font-size="${fs}" stroke-width="${3*u}">opción A</text>`}}
-  $("g-mk").innerHTML=mk}
+  const pm=poiMarks(u);const cut=pm.indexOf('<path class="star"');$("g-mk").innerHTML=(cut<0?pm:pm.slice(0,cut))+mk+(cut<0?"":pm.slice(cut))}
 /* pan & pinch */
 const ptr=new Map();let last=null,moved=0;
 const toUnits=(cx,cy)=>{const r=svg.getBoundingClientRect();return[view.x+(cx-r.left)/r.width*view.w,view.y+(cy-r.top)/r.height*view.h]};
-svg.addEventListener("pointerdown",e=>{svg.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=0;svg.classList.add("drag");last=null});
+let downT=null;svg.addEventListener("pointerdown",e=>{downT=e.target;svg.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=0;svg.classList.add("drag");last=null});
 svg.addEventListener("pointermove",e=>{if(!ptr.has(e.pointerId))return;const prev=ptr.get(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);
   if(ptr.size==1){const k=view.w/svg.clientWidth;const dx=e.clientX-prev[0],dy=e.clientY-prev[1];moved+=Math.abs(dx)+Math.abs(dy);view.x-=dx*k;view.y-=dy*k;setVB()}
   else if(ptr.size==2){const[a,b]=[...ptr.values()];const dist=Math.hypot(a[0]-b[0],a[1]-b[1]);const mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];
     if(last){const c=toUnits(...mid);zoom(last.dist/dist,c[0],c[1]);const k=view.w/svg.clientWidth;view.x-=(mid[0]-last.mid[0])*k;view.y-=(mid[1]-last.mid[1])*k;setVB()}
     last={dist,mid};moved+=10}});
 const up=e=>{ptr.delete(e.pointerId);if(ptr.size<2)last=null;if(!ptr.size)svg.classList.remove("drag")};
-svg.addEventListener("pointerup",e=>{if(moved<6){const g=e.target.closest(".mk");if(g)pick(g.dataset.k,true,false)}up(e)});
+svg.addEventListener("pointerup",e=>{if(moved<6&&downT){const g=downT.closest(".mk");const pp=downT.closest(".poi");if(pp){poiSel=+pp.dataset.p;poiBox();drawOverlay()}else if(g)pick(g.dataset.k,true,false);else if(poiSel!=null){poiSel=null;poiBox();drawOverlay()}}up(e)});
+$("layers").addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(!b)return;LAY[b.dataset.l]=!LAY[b.dataset.l];try{localStorage.setItem(KEY+"-lay",JSON.stringify(LAY))}catch(x){}if(poiSel!=null&&!LAY[POIS[poiSel][0]]){poiSel=null;poiBox()}layersUI();drawOverlay()});
+$("poibox").addEventListener("click",e=>{if(e.target.id=="poix"){poiSel=null;poiBox();drawOverlay()}});
 svg.addEventListener("pointercancel",up);
 svg.addEventListener("wheel",e=>{e.preventDefault();const c=toUnits(e.clientX,e.clientY);zoom(e.deltaY>0?1.2:1/1.2,c[0],c[1])},{passive:false});
 $("zin").onclick=()=>zoom(1/1.5);$("zout").onclick=()=>zoom(1.5);
@@ -276,6 +306,78 @@ const ro=new ResizeObserver(()=>{if(svg.clientWidth){const d=DAYS.find(d=>d.id==
 /* trip clock (Escocia en diciembre = UTC) */
 function nowInfo(){const n=new Date();const iso=n.toISOString().slice(0,10);return{date:iso,m:n.getUTCHours()*60+n.getUTCMinutes()}}
 const DATE={dia1:"2026-12-13",dia2:"2026-12-14",planb:"2026-12-14"};
+
+/* ===== datos fijos extra ===== */
+const LL=__LL__;LL.drumochter=[56.866,-4.235];LL.abbeach=[57.156,-2.077];
+const POIS=__POIS__;
+const proj=(lat,lon)=>[(lon+4)*Math.cos(56.7*Math.PI/180)*111.32,-(lat-56.7)*111.32];
+GEO.pts.drumochter=proj(...LL.drumochter);GEO.pts.abbeach=proj(...LL.abbeach);
+const PASSES={dia1:[{n:"Rannoch Moor (A82)",pt:"tulla",t:"11:00"},{n:"Glencoe (A82)",pt:"sisters",t:"11:45"},{n:"Drumochter (A9), a la vuelta",pt:"drumochter",t:"20:30"}],
+ dia2:[{n:"Spittal of Glenshee (A93)",pt:"spittal",t:"10:15"},{n:"Paso de Cairnwell (A93)",pt:"glenshee",t:"10:30"},{n:"Braemar (A93)",pt:"braemar",t:"11:00"}],
+ planb:[{n:"A9 en Killiecrankie",pt:"killiecrankie",t:"10:55"},{n:"Queen's View (B8019)",pt:"queensview",t:"11:45"},{n:"Stonehaven (A90)",pt:"harbour",t:"16:45"}]};
+const DARKD=[{n:"Acantilado de Dunnottar",pt:"dunnottar",t:"17:00",d:"Horizonte norte sobre el mar y sin farolas: el mejor sitio de la ruta si hay actividad."},{n:"Playa de Aberdeen (opción A)",pt:"abbeach",t:"19:00",d:"Al norte del barrio de Footdee hay menos luz; mirad hacia el mar."}];
+const DARK={dia1:[{n:"Clava Cairns",pt:"clava",t:"17:00",d:"Círculos de piedra lejos de farolas. Mirad al norte con las linternas apagadas."},{n:"Puerto de Drumochter (A9)",pt:"drumochter",t:"20:30",d:"El tramo más alto y oscuro de la vuelta. Parad solo en un apartadero grande (lay-by) y apagad las luces."}],dia2:DARKD,planb:DARKD};
+const WMO=c=>c==0?"Despejado":c==1?"Casi despejado":c==2?"Intervalos nubosos":c==3?"Cubierto":c<=48?"Niebla":c<=55?"Llovizna":c<=57?"Llovizna helada":c<=65?"Lluvia":c<=67?"Lluvia helada":c<=77?"Nieve":c<=82?"Chubascos":c<=86?"Chubascos de nieve":"Tormenta";
+const LINKS=`<div class="acts"><a class="btn" href="https://trafficscotland.org/" target="_blank" rel="noopener">Traffic Scotland</a><a class="btn" href="https://weather.metoffice.gov.uk/warnings-and-advice/uk-warnings" target="_blank" rel="noopener">Avisos Met Office</a></div>`;
+const WEB="https://sergimotrel1997-afk.github.io/highlands-app/";
+/* ===== datos en vivo con caché ===== */
+const LKEY="highlands-live-v1";let LIVE={};
+try{LIVE=JSON.parse(localStorage.getItem(LKEY)||"{}")||{}}catch(e){LIVE={}}
+const saveLive=()=>{try{localStorage.setItem(LKEY,JSON.stringify(LIVE))}catch(e){}};
+let liveErr="",loading=false;
+function wxPts(){const s=new Set();DAYS.forEach(d=>d.stops.forEach(x=>s.add(x.pt)));Object.values(PASSES).flat().forEach(x=>s.add(x.pt));Object.values(DARK).flat().forEach(x=>s.add(x.pt));return[...s].filter(k=>LL[k])}
+async function fetchLive(force){
+  if(loading||navigator.onLine===false)return;const age=Date.now()-(LIVE.t||0);if(!force&&age<30*60e3)return;
+  loading=true;liveErr="";refreshLive();
+  const pts=wxPts();const url="https://api.open-meteo.com/v1/forecast?latitude="+pts.map(k=>LL[k][0]).join(",")+"&longitude="+pts.map(k=>LL[k][1]).join(",")+"&hourly=temperature_2m,precipitation,snowfall,weather_code,wind_gusts_10m,cloud_cover&timezone=Europe%2FLondon&start_date=2026-12-13&end_date=2026-12-14&wind_speed_unit=kmh";
+  const jobs=[fetch(url).then(r=>r.ok?r.json():r.json().then(j=>Promise.reject(j.reason||"sin previsión"))).then(j=>{const arr=Array.isArray(j)?j:[j];const wx={};pts.forEach((k,i)=>{const h=arr[i].hourly;wx[k]={T:h.temperature_2m,P:h.precipitation,S:h.snowfall,C:h.weather_code,G:h.wind_gusts_10m,N:h.cloud_cover}});LIVE.wx=wx;LIVE.wxT=Date.now()}),
+   fetch("https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json").then(r=>r.json()).then(j=>{LIVE.kp=(Array.isArray(j[0])?j.slice(1).map(r=>[r[0],+r[1]]):j.map(r=>[r.time_tag,+r.kp]));LIVE.kpT=Date.now()}),
+   fetch("https://aurorawatch-api.lancs.ac.uk/0.2/status/current-status.xml").then(r=>r.text()).then(x=>{const m=x.match(/status_id="(\w+)"/);if(m){LIVE.aw=m[1];LIVE.awT=Date.now()}})];
+  const res=await Promise.allSettled(jobs);
+  if(res[0].status=="rejected"){const r=res[0].reason;liveErr=(typeof r=="string"&&r.indexOf("out of allowed range")>=0)?"La previsión del tiempo sale unos 15 días antes del viaje.":String(r).indexOf("limit")>=0?"Límite de descargas de la previsión alcanzado: probad más tarde.":"No se ha podido descargar la previsión."}
+  if(res.some(r=>r.status=="fulfilled"))LIVE.t=Date.now();
+  saveLive();loading=false;refreshLive()}
+function wxAt(pt,date,t){const w=LIVE.wx&&LIVE.wx[pt];if(!w)return null;const i=(date=="2026-12-14"?24:0)+Math.min(23,Math.floor(mins(t)/60));
+  return{T:w.T[i],P:w.P[i],S:w.S[i],C:w.C[i],G:w.G[i],N:w.N[i]}}
+function road(w){if(!w)return null;if(w.S>=0.3||(w.C>=71&&w.C<=77)||w.C==85||w.C==86)return["red","Nieve prevista"];
+  if(w.C==56||w.C==57||w.C==66||w.C==67)return["red","Lluvia helada"];
+  if(w.T<=1&&(w.P>0||w.C==45||w.C==48))return["amb","Posible hielo"];if(w.T<=0)return["amb","Bajo cero: ojo con placas de hielo"];return["ok","Sin nieve ni hielo previstos"]}
+const f0=x=>Math.round(x);const f1=x=>(Math.round(x*10)/10).toString().replace(".",",");
+function wxLine(w){if(!w)return"";const bits=[`${f0(w.T)} °C`,WMO(w.C)];if(w.S>0)bits.push(`nieve ${f1(w.S)} cm/h`);else if(w.P>=0.1)bits.push(`${f1(w.P)} mm/h`);if(w.G>=50)bits.push(`rachas ${f0(w.G)} km/h`);return bits.join(" · ")}
+function ago(t){if(!t)return"";const m=Math.round((Date.now()-t)/60e3);return m<2?"ahora mismo":m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} días`}
+function moon(date){const jd=Date.parse(date+"T21:00:00Z")/864e5+2440587.5;const ph=(((jd-2451550.1)/29.530588853)%1+1)%1;const il=Math.round((1-Math.cos(2*Math.PI*ph))/2*100);
+  return{il,txt:il<8?"Luna nueva: cielo muy oscuro":ph<.5?`Luna creciente (${il} % iluminada)`:`Luna menguante (${il} % iluminada)`}}
+function kpFor(date){if(!LIVE.kp)return null;const v=LIVE.kp.filter(([t])=>{const d=t.replace(" ","T");return d.slice(0,10)==date&&+d.slice(11,13)>=15}).map(r=>r[1]);return v.length?Math.max(...v):null}
+function statusLine(){if(loading)return"Descargando datos…";if(!LIVE.t)return navigator.onLine===false?"Sin datos guardados todavía: abrid la app con cobertura.":liveErr||"Aún no hay datos.";return`Actualizado ${ago(LIVE.t)}${navigator.onLine===false?" (sin cobertura: últimos datos guardados)":""}${liveErr?". "+liveErr:""}`}
+function weatherPanel(day){
+  const date=DATE[day.id];const rows=PASSES[day.id].map(p=>{const w=wxAt(p.pt,date,p.t);const r=road(w);
+    return `<li><div class="pn"><b>${esc(p.n)}</b><span class="mute"> · ${p.t}</span></div><div class="pv">${w?`<span class="rd ${r[0]}">${r[1]}</span> <span class="mute">${esc(wxLine(w))}</span>`:`<span class="mute">Sin previsión todavía</span>`}</div></li>`}).join("");
+  let rec="";if(day.id=="dia2"){const bad=PASSES.dia2.map(p=>road(wxAt(p.pt,date,p.t))).filter(r=>r&&r[0]=="red").length;if(bad)rec=`<div class="note snow"><b>La previsión da nieve en Glenshee.</b> Mirad Traffic Scotland a las 7:00 y, si la A93 está cerrada o con aviso, id por el <a href="#planb">plan B</a>.</div>`}
+  const dn=day.stops.find(s=>/Dunnottar/.test(s.n));let wind="";if(dn){const w=wxAt("dunnottar",date,dn.t);if(w&&w.G>=60)wind=`<p class="mute" style="margin:6px 0 0">Rachas de ${f0(w.G)} km/h en Dunnottar: el castillo puede cerrar por viento, pero se ve igual desde el acantilado.</p>`}
+  return `<section class="panel"><h3>Tiempo y carreteras</h3><ul class="plist">${rows}</ul>${rec}${wind}${LINKS}</section>`}
+function skyPanel(day){
+  const date=DATE[day.id];const kp=kpFor(date);const m=moon(date);
+  let verdict;if(kp==null)verdict="La previsión de auroras (índice Kp) sale 3 días antes: desde el 10 de diciembre.";else verdict=kp>=6?"Muy buenas opciones de aurora si está despejado.":kp>=5?"Buenas opciones mirando al norte si está despejado.":kp>=4?"Posible en los puntos más oscuros, mirando al norte y con la cámara del móvil.":"Poco probable esa noche.";
+  const awc={green:["ok","Verde: sin actividad"],yellow:["amb","Amarillo: actividad menor, posible por cámara"],amber:["red","Ámbar: posible aurora a simple vista"],red:["red","Rojo: aurora probable"]}[LIVE.aw];
+  const awNow=DATE[day.id]==nowInfo().date&&awc?`<li><div class="pn"><b>AuroraWatch UK ahora</b></div><div class="pv"><span class="rd ${awc[0]}">${awc[1]}</span></div></li>`:"";
+  const spots=DARK[day.id].map(s=>{const w=wxAt(s.pt,date,s.t);return `<li><div class="pn"><b>${esc(s.n)}</b><span class="mute"> · hacia las ${s.t}</span></div><div class="pv">${w?`<span class="rd ${w.N<=30?"ok":w.N<=70?"amb":"red"}">Nubes ${f0(w.N)} %</span> `:""}<span class="mute">${esc(s.d)}</span></div></li>`}).join("");
+  return `<section class="panel"><h3>Auroras y cielo nocturno</h3><ul class="plist"><li><div class="pn"><b>Índice Kp previsto</b>${kp!=null?`<span class="kp">${f1(kp)}</span>`:""}</div><div class="pv mute">${verdict}</div></li>${awNow}<li><div class="pn"><b>Luna</b></div><div class="pv mute">${m.txt}</div></li>${spots}</ul>
+  <div class="acts"><a class="btn" href="https://aurorawatch.lancs.ac.uk/" target="_blank" rel="noopener">AuroraWatch UK</a><button class="btn" data-dark="1">Ver puntos oscuros en el mapa</button></div></section>`}
+function liveBar(){return `<div class="livebar"><span id="livest">${esc(statusLine())}</span><button class="btn" id="liverf" ${navigator.onLine===false||loading?"disabled":""}>Actualizar</button></div>${location.hostname.indexOf("github.io")<0&&!LIVE.t?`<p class="small" style="margin-top:4px">El tiempo y las auroras en vivo funcionan en la versión web: <a href="${WEB}" target="_blank" rel="noopener">abrir la app</a>.</p>`:""}`}
+function refreshLive(){const day=DAYS.find(d=>d.id==cur);if(!day)return;const y=$("list").scrollTop;render();$("list").scrollTop=y}
+/* ===== capas del mapa ===== */
+let LAY={f:true,w:false,s:false};try{Object.assign(LAY,JSON.parse(localStorage.getItem(KEY+"-lay")||"{}"))}catch(e){}
+let poiSel=null;
+function poiMarks(u){let h="";const vis=[view.x-5,view.y-5,view.x+view.w+5,view.y+view.h+5];const far=view.w>150;$("zhint").hidden=!(far&&(LAY.f||LAY.w));
+  POIS.forEach((p,i)=>{if(!LAY[p[0]]||far)return;const q=proj(p[1],p[2]);if(q[0]<vis[0]||q[0]>vis[2]||q[1]<vis[1]||q[1]>vis[3])return;const s=(poiSel==i?9:6.5)*u;
+    h+=`<g class="poi" data-p="${i}"><rect x="${q[0]-s}" y="${q[1]-s}" width="${2*s}" height="${2*s}" rx="${2*u}" fill="${p[0]=="f"?"var(--fuel)":"var(--wc)"}" stroke="var(--land)" stroke-width="${1.5*u}"/><text x="${q[0]}" y="${q[1]}" font-size="${(p[0]=="f"?8:6.5)*u}">${p[0]=="f"?"G":"WC"}</text></g>`});
+  if(LAY.s){const day=DAYS.find(d=>d.id==cur);(day?DARK[day.id]:[...DARK.dia1,...DARKD]).forEach(s=>{const q=GEO.pts[s.pt];const r=9*u;
+    h+=`<path class="star" d="${starPath(q[0]+10*u,q[1]-10*u,r)}" stroke-width="${1.5*u}"/>`})}
+  return h}
+function starPath(x,y,r){let d="";for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;d+=(i?"L":"M")+(x+rr*Math.cos(a)).toFixed(2)+","+(y+rr*Math.sin(a)).toFixed(2)}return d+"Z"}
+function poiBox(){const b=$("poibox");if(poiSel==null){b.hidden=true;return}const p=POIS[poiSel];
+  b.hidden=false;b.innerHTML=`<div><b>${esc(p[3]|| (p[0]=="f"?"Gasolinera":"Baños públicos"))}</b><div class="mute">${p[0]=="f"?"Gasolinera":"Baños públicos"}${p[4]?" · "+esc(p[4]):""}</div></div><div class="acts" style="margin-top:6px"><a class="btn pri" href="https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${p[1]},${p[2]}" target="_blank" rel="noopener">Navegar</a><button class="btn" id="poix">Cerrar</button></div>`}
+function layersUI(){$("layers").innerHTML=[["f","Gasolineras"],["w","Baños"],["s","Cielo oscuro"]].map(([k,n])=>`<button class="lay${LAY[k]?" on":""}" data-l="${k}" aria-pressed="${LAY[k]}"><i class="li-${k}"></i>${n}</button>`).join("")}
 
 /* render */
 function progress(){
@@ -299,14 +401,15 @@ function stopHTML(s,i,day){
   <div class="time">${esc(s.t)}</div>
   <div class="body"><div class="row1"><span class="num">${i+1}</span><h3>${esc(s.n)}</h3></div>
   <div class="tags"><span class="tag l">${lname[s.l]}</span>${s.price?`<span class="tag">${esc(s.price)}</span>`:""}</div>
-  <p>${esc(s.d)}</p>
+  <p>${esc(s.d)}</p>${(w=>w?`<div class="wx">Previsión a las ${esc(s.t)}: <b>${esc(wxLine(w))}</b></div>`:"")(wxAt(s.pt,DATE[day.id],s.t))}
   <div class="acts">${navs}<button class="btn" data-show="${s.k}">Ver en el mapa</button><a class="btn" href="${gm(s.q)}" target="_blank" rel="noopener">Fotos y ficha</a></div>
   <label class="chk"><input type="checkbox" data-k="${s.k}" ${d?"checked":""}> Visitado</label></div>
   ${s.next&&i<day.stops.length-1?`<div class="next">Siguiente tramo: ${esc(s.next)}</div>`:""}</li>`}
 function renderDay(day){
-  return `<div class="dayhead"><h2>${esc(day.title)}</h2><p>${esc(day.meta)}</p></div>${sunbar(day)}${nextBox(day)}
+  return `<div class="dayhead"><h2>${esc(day.title)}</h2><p>${esc(day.meta)}</p></div>${sunbar(day)}${nextBox(day)}${liveBar()}${weatherPanel(day)}
   ${day.snow?`<div class="note snow">${esc(day.snow)}${day.id=="dia2"?` <a href="#planb">Ver plan B</a>`:""}</div>`:""}
   <ol class="stops">${day.stops.map((s,i)=>stopHTML(s,i,day)).join("")}</ol>
+  ${skyPanel(day)}
   ${day.note?`<div class="note">${esc(day.note)}</div>`:""}
   <h3 style="font:700 20px/1.1 'Barlow Condensed',sans-serif;margin:22px 0 0">Navegación por tramos</h3>
   <div class="navlegs">${day.legs.map(([a,u])=>`<a class="btn" href="${u}" target="_blank" rel="noopener">${esc(a)}</a>`).join("")}</div>
@@ -341,6 +444,8 @@ $("content").addEventListener("change",e=>{const k=e.target.dataset.k;if(!k)retu
   progress();drawOverlay()});
 $("content").addEventListener("click",e=>{
   const b=e.target.closest("[data-show]");if(b){pick(b.dataset.show,false,true);return}
+  if(e.target.id=="liverf"){fetchLive(true);return}
+  if(e.target.closest("[data-dark]")){LAY.s=true;try{localStorage.setItem(KEY+"-lay",JSON.stringify(LAY))}catch(x){}layersUI();const d=DAYS.find(d=>d.id==cur);fitTo(DARK[d.id].map(s=>GEO.pts[s.pt]).concat(dayPts(d)));$("mapwrap").scrollIntoView({behavior:"smooth",block:"nearest"});return}
   if(e.target.id=="rs"){confirmReset=true;render()}
   else if(e.target.id=="rs-no"){confirmReset=false;render()}
   else if(e.target.id=="rs-yes"){done={};save();confirmReset=false;render()}
@@ -348,9 +453,9 @@ $("content").addEventListener("click",e=>{
 addEventListener("hashchange",()=>go(location.hash.slice(1)));
 let start=location.hash.slice(1);if(!start){try{start=localStorage.getItem(KEY+"-tab")}catch(e){}}
 if(!start){const n=nowInfo();start=n.date=="2026-12-14"?"dia2":"dia1"}
-go(start);
-setInterval(()=>{const day=DAYS.find(d=>d.id==cur);if(day){const sb=$("content").querySelector(".sun");if(sb)sb.outerHTML=sunbar(day)}},60000);
-const net=()=>progress();
+layersUI();go(start);fetchLive();addEventListener("online",()=>fetchLive());
+setInterval(()=>{const day=DAYS.find(d=>d.id==cur);if(day){const sb=$("content").querySelector(".sun");if(sb)sb.outerHTML=sunbar(day);const st=$("livest");if(st)st.textContent=statusLine()}fetchLive()},60000);
+const net=()=>{progress();refreshLive()};
 addEventListener("online",net);addEventListener("offline",net);
 function setOff(state,msg){OFF.state=state;OFF.msg=msg;const el=$("offst");if(el){el.textContent=msg;el.classList.toggle("ok",state=="ok")}}
 try{if("serviceWorker" in navigator&&(location.protocol=="https:"||location.hostname=="localhost")&&!/claude|anthropic|usercontent/.test(location.hostname)){

@@ -1,7 +1,7 @@
 import json,os,shutil,hashlib,subprocess
 S=os.path.dirname(os.path.abspath(__file__))
 t=open(f'{S}/app.tpl.html').read()
-body=t.replace('__GEO__',open(f'{S}/geo_out.json').read().replace('<','\\u003c')).replace('__FONTS__',open(f'{S}/fonts/inline.css').read())
+body=t.replace('__GEO__',open(f'{S}/geo_out.json').read().replace('<','\\u003c')).replace('__FONTS__',open(f'{S}/fonts/inline.css').read()).replace('__LL__',json.dumps({k:v[:2] for k,v in json.load(open(f'{S}/geo.json')).items()})).replace('__POIS__',open(f'{S}/pois.json').read().replace('<','\\u003c'))
 open(f'{S}/index.html','w').write(body)
 ver=hashlib.sha1(body.encode()).hexdigest()[:8]
 D=f'{S}/site'
