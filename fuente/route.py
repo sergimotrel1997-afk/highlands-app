@@ -1,6 +1,6 @@
 import json,subprocess,time
 g=json.load(open('geo.json'))
-g.update({"waverley":[55.9519,-3.1904],"buachaille":[56.638,-4.860],"sisters":[56.6694,-5.0052],"commando":[56.8916,-4.9327],"urquhart":[57.3242,-4.4418],"hootananny":[57.4790,-4.2262],"glenshee":[56.8797,-3.4175],"linndee":[56.9893,-3.5465],"crathie":[57.0386,-3.2186],"warmem":[56.9541,-2.2103],"queensview":[56.7155,-3.8086],"dundeevna":[56.4573,-2.9667]})
+# (coordenadas en geo.json)
 json.dump(g,open('geo.json','w'))
 legs={}
 def leg(a,b):
