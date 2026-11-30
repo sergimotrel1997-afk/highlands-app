@@ -1,0 +1,360 @@
+<title>Highlands en coche</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#1b2a5c">
+<link rel="manifest" href="manifest.webmanifest">
+<style>__FONTS__</style>
+<style>
+/* VOICE everyday travel tool, used in the car on a phone
+   IDEA a Highlands road atlas crossed with a night-drive dashboard: route coloured by the light you'll have
+   PICTURE the real road route on a drawn map of Scotland, legs coloured day / dusk / night, numbered stops
+   COLOUR indigo night band, amber daylight, heather-pink dusk, loch blue map
+   TYPE Barlow Condensed (road-sign feel) + Barlow
+   LAYOUT laptop: map sticky left, timeline right; phone: tabs, map band 42%, timeline scrolls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c121c);--ink:light-dark(#13202b,#e6ebf1);--mute:light-dark(#566573,#9aa8b6);
+--line:light-dark(#dfe5ea,#253244);--card:light-dark(#ffffff,#121b28);--soft:light-dark(#f2f5f7,#162131);
+--band:#1b2a5c;--bandInk:#ffffff;
+--sea:light-dark(#c4dfe9,#0e2233);--land:light-dark(#f6f4ee,#1a2432);--coast:light-dark(#9fbcc8,#2b4054);--loch:light-dark(#8fc0d6,#1e4864);
+--day:light-dark(#d99400,#f3b52a);--dusk:light-dark(#c03a7c,#e563a0);--night:light-dark(#2d4597,#8299ff);
+--ok:light-dark(#18794e,#4cc38a);--acc:var(--dusk)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+a{color:inherit}
+.app{display:grid;grid-template-rows:auto auto 1fr;height:100%}
+header{background:var(--band);color:var(--bandInk);padding:calc(env(safe-area-inset-top,0px) + 12px) max(4vw,16px,env(safe-area-inset-right,0px)) 0 max(4vw,16px,env(safe-area-inset-left,0px))}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font:700 clamp(26px,5vw,34px)/1.05 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:0}
+.prog{font-size:14px;opacity:.9;white-space:nowrap}
+.prog b{font-weight:700}
+.net{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:20px;background:#f3b52a;color:#1b2a5c;font-weight:700;font-size:12px}
+.offst{padding:12px 14px;border-radius:12px;background:var(--soft);font-weight:600;margin:4px 0 8px}
+.offst.ok{background:color-mix(in srgb,var(--ok) 16%,transparent)}
+.tabs{display:flex;gap:4px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:0 0 auto;background:transparent;border:0;border-radius:10px 10px 0 0;padding:9px 14px 10px;font:600 17px/1 "Barlow Condensed",sans-serif;color:#c9d3f0;cursor:pointer;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tabs button small{display:block;font:500 12px/1.2 Barlow,sans-serif;opacity:.8;margin-top:3px}
+.main{display:grid;grid-template-rows:minmax(250px,42svh) 1fr;min-height:0}
+.mapwrap{position:relative;background:var(--sea);overflow:hidden;touch-action:none;border-bottom:1px solid var(--line)}
+.mapwrap svg{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.mapwrap svg.drag{cursor:grabbing}
+.land{fill:var(--land);stroke:var(--coast);stroke-width:1}
+.lake{fill:var(--loch);stroke:none}
+.town{fill:var(--mute);font-weight:600}
+.area{fill:var(--mute);font-style:italic;opacity:.75}
+svg text{paint-order:stroke;stroke:var(--land);stroke-linejoin:round}
+.leg{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.leg.casing{stroke:var(--land);opacity:.9}
+.mk circle{stroke:var(--land);cursor:pointer}
+.mk text{fill:#fff;stroke:none;font-weight:700;pointer-events:none;text-anchor:middle;dominant-baseline:central}
+.mk.sel circle.ring{fill:none;stroke:var(--ink)}
+.mapctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.mapctl button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:20px;font-weight:600;cursor:pointer;box-shadow:0 1px 3px #0002}
+.legend{position:absolute;left:10px;bottom:10px;display:flex;gap:10px;flex-wrap:wrap;background:color-mix(in srgb,var(--card) 88%,transparent);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.list{overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
+.inner{padding:16px max(4vw,16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(4vw,16px,env(safe-area-inset-left,0px));max-width:760px}
+.dayhead h2{font:700 clamp(24px,4vw,30px)/1.1 "Barlow Condensed",sans-serif;margin:0}
+.dayhead p{margin:4px 0 0;color:var(--mute)}
+.sun{margin:16px 0 6px}
+.sunbar{position:relative;height:30px;border-radius:8px;overflow:hidden;background:var(--night)}
+.sunbar span{position:absolute;top:0;bottom:0}
+.sunbar .tk{width:2px;background:var(--bg);opacity:.85;top:auto;height:10px;bottom:0}
+.sunbar .tk.sel{height:30px;width:3px;background:var(--ink);opacity:1}
+.sunbar .now{width:3px;background:#fff;box-shadow:0 0 0 1px #000}
+.sunlab{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px;font-variant-numeric:tabular-nums}
+.sunlab b{color:var(--ink)}
+.nextbox{margin:14px 0 4px;padding:12px 14px;border-radius:12px;background:var(--soft);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.nextbox .k{font-size:13px;color:var(--mute)}
+.nextbox .v{font-weight:700;font-size:17px}
+.note{margin:12px 0;padding:12px 14px;border-left:4px solid var(--dusk);background:var(--soft);border-radius:0 10px 10px 0;font-size:15px}
+.note.snow{border-color:var(--night)}
+.navlegs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:8px;margin:12px 0 20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);text-decoration:none;font-weight:600;font-size:15px;cursor:pointer;text-align:center}
+.btn.pri{background:var(--band);border-color:var(--band);color:#fff}
+.btn:hover{border-color:var(--mute)}
+.btn:focus-visible,.tabs button:focus-visible,.chk:focus-within{outline:3px solid var(--dusk);outline-offset:2px}
+ol.stops{list-style:none;margin:0;padding:0}
+.stop{display:grid;grid-template-columns:auto 1fr;column-gap:14px;position:relative}
+.stop .time{font:700 22px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;width:3.1em;text-align:right;padding-top:16px;white-space:nowrap}
+.stop .body{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:12px 14px;background:var(--card);margin-top:8px;scroll-margin-top:12px}
+.stop.sel .body{box-shadow:0 0 0 2px var(--ink)}
+.stop.done .body{opacity:.62}
+.stop.done .body h3{text-decoration:line-through;text-decoration-thickness:2px}
+.row1{display:flex;gap:10px;align-items:flex-start}
+.num{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center;margin-top:1px}
+.stop h3{font:700 20px/1.15 "Barlow Condensed",sans-serif;margin:0;flex:1}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0}
+.tag{font-size:13px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--soft);white-space:nowrap}
+.tag.l{background:color-mix(in srgb,var(--c) 18%,transparent)}
+.stop p{margin:8px 0 0;font-size:15.5px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.acts .btn{flex:1 1 auto;min-height:40px;padding:6px 12px;font-size:14.5px}
+.chk{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:15px;min-height:40px;padding:0 4px;user-select:none}
+.chk input{width:24px;height:24px;accent-color:var(--ok);margin:0}
+.next{grid-column:2;font-size:14px;color:var(--mute);padding:8px 0 0 14px;border-left:2px dashed var(--line);margin-left:16px}
+.tips h3{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin:24px 0 8px}
+.tips ul{margin:0;padding:0;list-style:none}
+.tips li{padding:10px 0;border-bottom:1px solid var(--line);font-size:15.5px}
+.tips li b{font-weight:700}
+.tips .chk{align-items:flex-start;font-weight:500;padding:0}
+.tips .chk input{margin-top:1px;flex:0 0 auto}
+.small{font-size:13px;color:var(--mute);margin-top:18px}
+.confirm{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+@media(min-width:900px){
+.main{grid-template-rows:none;grid-template-columns:minmax(0,1.15fr) minmax(380px,1fr)}
+.mapwrap{border-bottom:0;border-right:1px solid var(--line)}
+}
+@media(max-width:520px){.tabs button small{display:none}.tabs button{padding:10px 11px;font-size:16px}
+.stop .time{font-size:19px;width:2.7em}.stop{column-gap:10px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+
+<div class="app">
+<header>
+  <div class="top"><h1>Highlands en coche</h1><div class="prog" id="prog"></div></div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+</header>
+<div class="main" id="main">
+  <div class="mapwrap" id="mapwrap">
+    <svg id="map" aria-label="Mapa de la ruta"><g id="g-base"></g><g id="g-legs"></g><g id="g-lab"></g><g id="g-mk"></g></svg>
+    <div class="mapctl"><button id="zin" aria-label="Acercar">+</button><button id="zout" aria-label="Alejar">−</button><button id="zfit" aria-label="Ver la ruta entera" style="font-size:15px">⤢</button></div>
+    <div class="legend"><span><i style="background:var(--day)"></i>Con luz</span><span><i style="background:var(--dusk)"></i>Atardecer</span><span><i style="background:var(--night)"></i>De noche</span></div>
+  </div>
+  <div class="list" id="list"><div class="inner" id="content"></div></div>
+</div>
+</div>
+
+<script>
+{
+const GEO=__GEO__;
+const gm=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
+const nav=q=>"https://www.google.com/maps/dir/?api=1&travelmode=driving&destination="+encodeURIComponent(q);
+const dir=(o,d,w)=>"https://www.google.com/maps/dir/?api=1&travelmode=driving&origin="+encodeURIComponent(o)+"&destination="+encodeURIComponent(d)+(w?"&waypoints="+encodeURIComponent(w.join("|")):"");
+const AB_TXT="A: Aberdeen (25 min al norte), ciudad de granito con luces navideñas, Marischal College iluminado y el barrio pesquero de Footdee. B: Dundee (55 min, de camino), museo V&A y barco RRS Discovery iluminados.";
+const tail=(p,extraAB)=>[
+ {t:p[0],n:"Dunnottar Castle",l:"dusk",price:"Gratis desde fuera",q:"Dunnottar Castle",pt:"dunnottar",d:p[3],next:"5 min"},
+ {t:"16:15",n:"Stonehaven War Memorial",l:"dusk",price:"Gratis",q:"Stonehaven War Memorial",pt:"warmem",leg:"dunnottar>warmem",d:"Templo en lo alto de una colina sobre el pueblo, en la hora azul.",next:"5 min"},
+ {t:"16:45",n:"Puerto de Stonehaven",l:"night",q:"Stonehaven Harbour",pt:"harbour",leg:"warmem>harbour",d:"Paseo por el puerto iluminado y cena temprana. The Bay es un fish and chips famoso.",next:"Elegid opción A o B"},
+ {t:"18:00",n:"Aberdeen o Dundee",l:"night",price:"Gratis",q:"Marischal College Aberdeen",q2:["Dundee","V&A Dundee"],pt:"dundeevna",leg:"harbour>dundeevna",alt:["harbour>marischal"],altPt:"marischal",d:AB_TXT+(extraAB||""),next:"A90 y M90 · 2 h desde Aberdeen, 1 h 10 desde Dundee"},
+ {t:"21:30",n:"Edimburgo y devolución",l:"night",q:"Edinburgh Waverley station",pt:"waverley",leg:"dundeevna>waverley",d:"Repostad (mismo nivel que al recoger), sacad el equipaje y devolved el coche en Waverley antes de las 23:30."}];
+const DAYS=[
+{id:"dia1",tab:"Dom 13",sub:"Glencoe · Inverness",title:"Glencoe, Loch Ness e Inverness",meta:"Recogida 7:30 en Waverley · unos 600 km · 8 h al volante · llegada 22:30",
+ note:"Si vais con retraso, quitad Killin y Glencoe Lochan antes que el Loch Ness con luz. El viaducto de Glenfinnan (el del tren de Harry Potter) añadiría 1 h 15 y os haría llegar al Loch Ness de noche.",
+ legs:[["Edimburgo → Glencoe",dir("Edinburgh Waverley station","Three Sisters viewpoint Glencoe",["Falls of Dochart Killin","Green Welly Stop Tyndrum"])],["Glencoe → Loch Ness",dir("Three Sisters viewpoint Glencoe","Urquhart Castle",["Glencoe Lochan","Commando Memorial Spean Bridge","Fort Augustus"])],["Loch Ness → Inverness",dir("Urquhart Castle","Inverness city centre",["Clava Cairns"])],["Inverness → Edimburgo",dir("Inverness city centre","Edinburgh")]],
+ stops:[
+ {t:"7:30",n:"Recogida en Waverley",l:"night",q:"Edinburgh Waverley station",pt:"waverley",d:"Revisad el coche (fotos de golpes y nivel de gasolina) y comprobad si es gasolina o diésel. Salida a las 7:50 como tarde.",next:"M9 hacia Stirling y A84 a Callander · 1 h 20"},
+ {t:"9:10",n:"Callander y Loch Lubnaig",l:"day",price:"Gratis",q:"Loch Lubnaig viewpoint",pt:"lubnaig",leg:"waverley>lubnaig",d:"Amanece al entrar en los Trossachs. Desde la M9 se ven el castillo de Stirling y el Wallace Monument.",next:"A84 y A85, desvío corto por la A827 · 35 min"},
+ {t:"9:45",n:"Falls of Dochart (Killin)",l:"day",price:"Gratis",q:"Falls of Dochart Killin",pt:"dochart",leg:"lubnaig>dochart",d:"Cascadas bajo el puente de piedra del pueblo. 20 minutos.",next:"A85 y A82 · 35 min"},
+ {t:"10:30",n:"Tyndrum · Green Welly Stop",l:"day",q:"Green Welly Stop Tyndrum",pt:"welly",leg:"dochart>welly",d:"Gasolina, baño y café. Máximo 25 minutos: la luz manda.",next:"A82 hacia el norte · 15 min"},
+ {t:"11:00",n:"Loch Tulla y Rannoch Moor",l:"day",price:"Gratis",q:"Loch Tulla viewpoint A82",pt:"tulla",leg:"welly>tulla",d:"Mirador sobre el lago en la subida desde Bridge of Orchy y después el páramo más salvaje de Escocia.",next:"A82 · 20 min"},
+ {t:"11:25",n:"Buachaille Etive Mòr",l:"day",price:"Gratis",q:"Buachaille Etive Mor viewpoint A82",pt:"buachaille",leg:"tulla>buachaille",d:"La montaña piramidal que abre Glencoe. Apartadero en el cruce con Glen Etive.",next:"A82 · 10 min"},
+ {t:"11:45",n:"Three Sisters (Glencoe)",l:"day",price:"Gratis",q:"Three Sisters viewpoint Glencoe",pt:"sisters",leg:"buachaille>sisters",d:"El mirador clásico del valle, con aparcamiento junto a la A82. 20 minutos.",next:"A82 · 10 min"},
+ {t:"12:20",n:"Glencoe Lochan",l:"day",price:"Gratis",q:"Glencoe Lochan car park",pt:"lochan",leg:"sisters>lochan",d:"Paseo de 30 minutos entre pinos alrededor de un lago con las montañas reflejadas.",next:"A82 por Ballachulish · 30 min"},
+ {t:"13:20",n:"Fort William",l:"day",q:"Fort William High Street",pt:"fortwilliam",leg:"lochan>fortwilliam",d:"Comida rápida o bocadillos. El Ben Nevis, el pico más alto del Reino Unido, está encima del pueblo.",next:"A82 · 15 min"},
+ {t:"13:50",n:"Commando Memorial",l:"day",price:"Gratis",q:"Commando Memorial Spean Bridge",pt:"commando",leg:"fortwilliam>commando",d:"Monumento con vista panorámica del Ben Nevis y la cordillera de Nevis.",next:"A82 por el Great Glen · 40 min"},
+ {t:"14:40",n:"Fort Augustus",l:"day",price:"Gratis",q:"Fort Augustus locks",pt:"augustus",leg:"commando>augustus",d:"Escalera de esclusas del Canal de Caledonia y primera vista del Loch Ness desde el muelle.",next:"A82 junto al lago · 30 min"},
+ {t:"15:30",n:"Urquhart Castle",l:"dusk",price:"Gratis desde fuera",q:"Urquhart Castle",pt:"urquhart",leg:"augustus>urquhart",d:"Las ruinas sobre el Loch Ness justo al ocaso (15:35). Fotos desde los apartaderos de la A82 al sur del castillo. Entrar cuesta 14 a 16 £ y no hay tarifa de estudiante.",next:"A82 a Inverness y B9006 · 40 min"},
+ {t:"16:15",n:"Culloden y Clava Cairns",l:"dusk",price:"Gratis",q:"Clava Cairns",pt:"clava",leg:"urquhart>clava",d:"Campo de la última batalla jacobita (1746) y círculos de piedra de 4.000 años en la hora azul. Llevad linternas.",next:"B9006 de vuelta a Inverness · 15 min"},
+ {t:"17:00",n:"Inverness de noche",l:"night",price:"Gratis",q:"Ness Bank Inverness",pt:"nessbank",leg:"clava>nessbank",d:"Paseo por el río Ness y las Ness Islands, catedral de St Andrew, jardines del castillo (gratis), Victorian Market y luces navideñas.",next:"A pie"},
+ {t:"18:00",n:"Cena en Inverness",l:"night",q:"Hootananny Inverness",pt:"hootananny",d:"Reservad: en domingo y en invierno muchas cocinas cierran pronto. Hootananny suele tener música tradicional en directo. Cambio de conductor aquí.",next:"Repostad y salid por la A9 · 3 h"},
+ {t:"22:30",n:"Llegada a Edimburgo",l:"night",q:"Edinburgh",pt:"waverley",leg:"nessbank>waverley",d:"Por Aviemore, el puerto de Drumochter y Pitlochry. Ojo con los ciervos en la A9 de noche. Aparcad el coche para el día siguiente."}]},
+{id:"dia2",tab:"Lun 14",sub:"Glenshee · Dunnottar",title:"Glenshee, Royal Deeside y Dunnottar",meta:"Salida 8:00 · unos 450 km · 6 h al volante · devolución antes de las 23:30",
+ snow:"¿Nieve en Glenshee? Si el puerto está cerrado, tenéis un plan B completo en la pestaña «Plan B nieve» (Dunkeld, Pitlochry y Dunnottar).",
+ legs:[["Edimburgo → Braemar",dir("Edinburgh","Braemar",["Meikleour Beech Hedge","Spittal of Glenshee"])],["Braemar → Ballater",dir("Braemar","Ballater",["Linn of Dee car park","Crathie Kirk"])],["Ballater → Stonehaven",dir("Ballater","Stonehaven Harbour",["Dunnottar Castle"])],["Stonehaven → Edimburgo",dir("Stonehaven Harbour","Edinburgh Waverley station",["Dundee"])]],
+ stops:[
+ {t:"8:00",n:"Salida de Edimburgo",l:"night",price:"Gratis",q:"Queensferry Crossing",pt:"queensferry",leg:"waverley>queensferry",d:"Cruzad el Queensferry Crossing al amanecer, con los tres puentes del Forth a la vista.",next:"M90 y A93 · 1 h 15"},
+ {t:"9:15",n:"Meikleour Beech Hedge",l:"day",price:"Gratis",q:"Meikleour Beech Hedge",pt:"meikleour",leg:"queensferry>meikleour",d:"El seto más alto del mundo (30 m) junto a la carretera. Parada de 5 minutos.",next:"A93 · 10 min"},
+ {t:"9:30",n:"Blairgowrie",l:"day",q:"Blairgowrie petrol station",pt:"blairgowrie",leg:"meikleour>blairgowrie",d:"Última gasolina segura antes de la montaña.",next:"A93 hacia el norte · 45 min"},
+ {t:"10:15",n:"Spittal of Glenshee",l:"day",price:"Gratis",q:"Spittal of Glenshee",pt:"spittal",leg:"blairgowrie>spittal",d:"Valle glaciar con el río y las primeras cumbres nevadas.",next:"A93 · 15 min"},
+ {t:"10:30",n:"Paso de Cairnwell (Glenshee)",l:"day",price:"Gratis",q:"Glenshee Ski Centre",pt:"glenshee",leg:"spittal>glenshee",d:"La carretera principal más alta del Reino Unido, unos 670 m, junto a la estación de esquí.",next:"A93 · 20 min"},
+ {t:"11:00",n:"Braemar",l:"day",price:"Gratis",q:"Braemar village",pt:"braemar",leg:"glenshee>braemar",d:"Pueblo de los Highland Games. Castillo de Braemar por fuera y café en el Fife Arms, un hotel lleno de arte.",next:"Carretera estrecha al oeste · 15 min"},
+ {t:"11:40",n:"Linn of Dee",l:"day",price:"Gratis (parking de pago)",q:"Linn of Dee car park",pt:"linndee",leg:"braemar>linndee",d:"Garganta del río Dee con puente victoriano. Paseo de 20 minutos.",next:"Vuelta por Braemar y A93 · 25 min"},
+ {t:"12:50",n:"Balmoral y Crathie Kirk",l:"day",price:"Gratis",q:"Crathie Kirk",pt:"crathie",leg:"linndee>crathie",d:"Verjas del castillo de la familia real y la iglesia a la que van. Solo por fuera: Balmoral cierra en invierno.",next:"A93 · 15 min"},
+ {t:"13:15",n:"Ballater",l:"day",q:"Ballater",pt:"ballater",leg:"crathie>ballater",d:"Pueblo victoriano con escudos reales en las tiendas. Comida y cambio de conductor.",next:"A93, Banchory y Slug Road (A957) · 1 h"},
+ ...tail(["15:15",0,0,"Ruinas sobre un peñón en el mar justo al ocaso. La mejor vista, la del sendero del acantilado. Por dentro cierra a las 15:00 y puede cerrar por viento."]).map((s,i)=>i?s:{...s,leg:"ballater>dunnottar"})]},
+{id:"planb",tab:"Plan B nieve",sub:"Lun 14 si cierra la A93",title:"Plan B: Dunkeld, Pitlochry y Dunnottar",meta:"Salida 8:00 · unos 480 km · solo carreteras bajas y principales · devolución antes de las 23:30",
+ snow:"Cuándo usarlo. El domingo por la noche y el lunes a las 7:00 mirad Traffic Scotland (trafficscotland.org) y buscad «A93». Si las barreras de nieve de Spittal of Glenshee o de Braemar están cerradas, o hay aviso amarillo de nieve o hielo del Met Office para Grampian o Perthshire, id por aquí. Ninguna parada coincide con el día 1; solo se repite el tramo de A9 entre Perth y Pitlochry, que el domingo hicisteis de noche.",
+ note:"Si vais con retraso, quitad Queen's View antes que nada: lo importante es llegar a Dunnottar antes de las 15:30. El Juke no es 4x4: con nieve, marchas largas, suavidad con el embrague y distancia de seguridad doble.",
+ legs:[["Edimburgo → Killiecrankie",dir("Edinburgh","Killiecrankie Visitor Centre",["Dunkeld Cathedral","The Hermitage Dunkeld"])],["Killiecrankie → Pitlochry",dir("Killiecrankie Visitor Centre","Pitlochry Dam",["Queen's View Loch Tummel"])],["Pitlochry → Stonehaven",dir("Pitlochry","Stonehaven Harbour",["Dunnottar Castle"])],["Stonehaven → Edimburgo",dir("Stonehaven","Edinburgh Waverley station")]],
+ stops:[
+ {t:"8:00",n:"Salida por el Queensferry Crossing",l:"night",price:"Gratis",q:"Queensferry Crossing",pt:"queensferry",leg:"waverley>queensferry",d:"Mismo arranque que el plan A: los tres puentes del Forth al amanecer. Luego M90 hasta Perth y A9, la carretera principal, que es la primera que limpian y echan sal.",next:"M90 y A9 · 1 h 05"},
+ {t:"9:05",n:"Dunkeld",l:"day",price:"Gratis",q:"Dunkeld Cathedral",pt:"dunkeld",leg:"queensferry>dunkeld",d:"Pueblo de casitas blancas junto al río Tay. Catedral medio en ruinas a orillas del río (los jardines son libres) y el puente de piedra de Telford. 30 minutos.",next:"A9 · 5 min"},
+ {t:"9:40",n:"The Hermitage",l:"day",price:"Gratis (parking de pago)",q:"The Hermitage Dunkeld",pt:"hermitage",leg:"dunkeld>hermitage",d:"Bosque de abetos gigantes con la cascada Black Linn y el mirador de Ossian's Hall encima del agua. Paseo llano de 45 minutos ida y vuelta. Con hielo, calzado con buena suela.",next:"A9 hacia el norte, pasando Pitlochry · 25 min"},
+ {t:"10:55",n:"Killiecrankie",l:"day",price:"Gratis (parking de pago)",q:"Killiecrankie Visitor Centre",pt:"killiecrankie",leg:"hermitage>killiecrankie",d:"Garganta boscosa del río Garry y el Soldier's Leap, el salto de un soldado que huía de la batalla de 1689. Bajada de 10 minutos desde el aparcamiento; el centro de visitantes cierra en invierno pero el sendero está abierto.",next:"B8019 hacia el oeste · 10 min"},
+ {t:"11:45",n:"Queen's View",l:"day",price:"Gratis",q:"Queen's View Loch Tummel",pt:"queensview",leg:"killiecrankie>queensview",d:"El mirador más famoso de Perthshire: el Loch Tummel con el monte Schiehallion al fondo. Si la B8019 está helada o con nieve, saltáoslo y bajad directos a Pitlochry.",next:"B8019 y Pitlochry · 15 min"},
+ {t:"12:20",n:"Pitlochry",l:"day",price:"Gratis",q:"Pitlochry Dam",pt:"pitdam",leg:"queensview>pitdam",d:"Presa y escalera de salmones sobre el río Tummel y paseo por la calle principal victoriana. Comida y cambio de conductor. Salid a las 13:15 como tarde.",next:"A9, M90 y A90 por Perth y Dundee · 1 h 50"},
+ ...tail(["15:05",0,0,"Aquí el plan B se junta con el A. Ruinas sobre un peñón en el mar justo al ocaso; la mejor vista, la del sendero del acantilado. Por dentro cierra a las 15:00 y puede cerrar por viento. Ojo, el sendero puede estar helado."]," Con nieve, mejor Dundee: es de camino y por autovía.").map((s,i)=>i?s:{...s,leg:"pitdam>dunnottar"})]}
+];
+const TIPS={drive:[["Por la izquierda.","La palanca va en la mano izquierda. En las rotondas se gira en sentido horario y se cede el paso a quien viene por la derecha."],["Límites:","60 mph (97 km/h) en carretera normal y 70 mph (113 km/h) en autovía. La A9 y la A82 tienen radares de tramo."],["Carreteras de un carril","(Linn of Dee): se usan los «passing places» para dejar pasar y nunca se aparca en ellos."],["Puntos altos con riesgo de nieve:","Rannoch Moor (A82), Drumochter (A9) y Glenshee (A93). Mirad Traffic Scotland y el Met Office la noche antes."],["Gasolina:","Tyndrum o Fort William e Inverness el domingo; Blairgowrie y Stonehaven o Dundee el lunes. Fuera de las ciudades hay pocas gasolineras."],["De noche,","ciervos en la A9 y la A93. Luces largas cuando se pueda."],["Relevos:","uno hasta Fort William y el otro hasta Edimburgo el domingo; uno hasta Ballater y el otro la vuelta el lunes."]],
+ before:["Los dos conductores en el contrato, con sus carnets y la tarjeta del titular.","Preguntad cómo dejar las llaves a las 23:30 (seguramente buzón).","Dónde duerme el coche el domingo: parking cubierto (NCP, Q-Park) o el del apartamento.","Mapas de Google descargados sin conexión: en Rannoch Moor y Glenshee no hay cobertura.","Bocadillos para el mediodía, agua, abrigo, guantes, manta, linternas y cargadores.","Reservad la cena del domingo en Inverness.","Si hay cielo despejado, mirad AuroraWatch UK: en diciembre a veces hay auroras en Drumochter."]};
+DAYS[1].stops.forEach((s,i)=>s.k="dia2-"+(i+1));DAYS[0].stops.forEach((s,i)=>s.k="dia1-"+(i+1));DAYS[2].stops.forEach((s,i)=>s.k="planb-"+(i+1));
+
+/* state */
+const OFF={state:"none",msg:"En este enlace la app no se puede guardar para abrirla sin red: abridla con cobertura y dejad la pestaña abierta."};
+const KEY="highlands-2026-v1";let done={};
+try{done=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){done={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
+let cur=null,sel=null,confirmReset=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const col={day:"var(--day)",dusk:"var(--dusk)",night:"var(--night)"};
+const lname={day:"Con luz",dusk:"Atardecer",night:"De noche"};
+const mins=t=>{const[a,b]=t.split(":").map(Number);return a*60+b};
+const T0=mins("7:00"),T1=mins("23:30"),SUN=[mins("8:50"),mins("15:35"),mins("16:25"),mins("8:05")];
+const pct=m=>((m-T0)/(T1-T0)*100).toFixed(2)+"%";
+
+/* tabs */
+const TABS=[...DAYS.map(d=>({id:d.id,a:d.tab,b:d.sub})),{id:"consejos",a:"Consejos",b:"Conductores · lista"}];
+$("tabs").innerHTML=TABS.map(t=>`<button role="tab" id="tab-${t.id}" data-id="${t.id}" aria-selected="false">${esc(t.a)}<small>${esc(t.b)}</small></button>`).join("");
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.id)});
+
+/* map */
+const svg=$("map"),NS="http://www.w3.org/2000/svg";
+$("g-base").innerHTML=`<path class="land" vector-effect="non-scaling-stroke" d="${GEO.land}"/><path class="lake" d="${GEO.lakes}"/>`;
+let view={x:0,y:0,w:200,h:200};
+const pxPerUnit=()=>svg.clientWidth/view.w;
+function setVB(){svg.setAttribute("viewBox",`${view.x} ${view.y} ${view.w} ${view.h}`);drawOverlay()}
+function fitTo(pts){
+  const W=svg.clientWidth||400,H=svg.clientHeight||300;if(!pts.length)return;
+  const x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));
+  const L=26,R=62,T=26,B=56,w=Math.max(x1-x0,20),h=Math.max(y1-y0,20);
+  const k=Math.max(w/(W-L-R),h/(H-T-B));
+  view={x:x0-L*k-((W-L-R)*k-w)/2,y:y0-T*k-((H-T-B)*k-h)/2,w:W*k,h:H*k};setVB()}
+function legPts(d){return d.slice(1).split(" ").map(s=>s.split(",").map(Number))}
+function dayPts(day){let p=[];day.stops.forEach(s=>{p.push(GEO.pts[s.pt]);if(s.leg)p=p.concat(legPts(GEO.legs[s.leg].d).filter((_,i)=>i%6==0))});return p}
+function zoom(f,cx,cy){
+  const nw=Math.min(Math.max(view.w*f,6),420);const k=nw/view.w;
+  cx??=view.x+view.w/2;cy??=view.y+view.h/2;
+  view={x:cx-(cx-view.x)*k,y:cy-(cy-view.y)*k,w:nw,h:view.h*k};setVB()}
+function phaseAt(m){return m<SUN[3]||m>=SUN[2]?"night":(m<SUN[0]||m>=SUN[1])?"dusk":"day"}
+function drawRoute(){
+  const day=DAYS.find(d=>d.id==cur);const g=$("g-legs");if(!day){g.innerHTML="";return}
+  let h="",c="";
+  day.stops.forEach((s,i)=>{
+    const add=(k,ph,dash)=>{const d=GEO.legs[k].d;c+=`<path class="leg casing" data-w="7" d="${d}"/>`;h+=`<path class="leg" data-w="4" ${dash?'data-dash="1"':''} style="stroke:${col[ph]}" d="${d}"/>`};
+    if(s.leg){const prev=day.stops[i-1];const mid=prev?(mins(prev.t)+mins(s.t))/2:mins(s.t);add(s.leg,i==day.stops.length-1?"night":phaseAt(mid))}
+    if(s.alt)s.alt.forEach(k=>add(k,"night",1))});
+  g.innerHTML=c+h}
+function drawOverlay(){
+  const u=1/pxPerUnit();
+  document.querySelectorAll("#g-legs path").forEach(p=>{p.setAttribute("stroke-width",p.dataset.w*u);if(p.dataset.dash)p.setAttribute("stroke-dasharray",`${6*u} ${6*u}`)});
+  const day=DAYS.find(d=>d.id==cur);let lab="";
+  const fs=13*u;
+  Object.entries(GEO.areas).forEach(([n,p])=>lab+=`<text class="area" x="${p[0]}" y="${p[1]}" font-size="${fs}" text-anchor="middle" stroke-width="${3*u}">${esc(n)}</text>`);
+  Object.entries(GEO.towns).forEach(([n,p])=>lab+=`<circle cx="${p[0]}" cy="${p[1]}" r="${2.5*u}" fill="var(--mute)"/><text class="town" x="${p[0]+5*u}" y="${p[1]-4*u}" font-size="${fs}" stroke-width="${3*u}">${esc(n)}</text>`);
+  $("g-lab").innerHTML=lab;
+  let mk="";
+  if(day){const seen={};const r=11*u;
+    day.stops.forEach((s,i)=>{let p=GEO.pts[s.pt];const key=s.pt;
+      if(seen[key]!=null&&i>0){ if(i==day.stops.length-1&&seen[key]==0)return; }
+      seen[key]=i;
+      const d=done[s.k],isSel=sel==s.k;
+      mk+=`<g class="mk${isSel?" sel":""}" data-k="${s.k}"><circle cx="${p[0]}" cy="${p[1]}" r="${(isSel?14:r/u)*u}" fill="${d?"var(--ok)":col[s.l]}" stroke-width="${2*u}"/>${isSel?`<circle class="ring" cx="${p[0]}" cy="${p[1]}" r="${18*u}" stroke-width="${2.5*u}"/>`:""}<text x="${p[0]}" y="${p[1]}" font-size="${(isSel?14:12)*u}">${d?"✓":i+1}</text></g>`});
+    const ab=day.stops.find(s=>s.altPt);if(ab){const p=GEO.pts[ab.altPt];mk+=`<g class="mk" data-k="${ab.k}"><circle cx="${p[0]}" cy="${p[1]}" r="${9*u}" fill="var(--night)" stroke-width="${2*u}" opacity=".8"/><text x="${p[0]}" y="${p[1]}" font-size="${11*u}">A</text></g><text class="town" x="${p[0]+12*u}" y="${p[1]+16*u}" font-size="${fs}" stroke-width="${3*u}">opción A</text>`}}
+  $("g-mk").innerHTML=mk}
+/* pan & pinch */
+const ptr=new Map();let last=null,moved=0;
+const toUnits=(cx,cy)=>{const r=svg.getBoundingClientRect();return[view.x+(cx-r.left)/r.width*view.w,view.y+(cy-r.top)/r.height*view.h]};
+svg.addEventListener("pointerdown",e=>{svg.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=0;svg.classList.add("drag");last=null});
+svg.addEventListener("pointermove",e=>{if(!ptr.has(e.pointerId))return;const prev=ptr.get(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptr.size==1){const k=view.w/svg.clientWidth;const dx=e.clientX-prev[0],dy=e.clientY-prev[1];moved+=Math.abs(dx)+Math.abs(dy);view.x-=dx*k;view.y-=dy*k;setVB()}
+  else if(ptr.size==2){const[a,b]=[...ptr.values()];const dist=Math.hypot(a[0]-b[0],a[1]-b[1]);const mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+    if(last){const c=toUnits(...mid);zoom(last.dist/dist,c[0],c[1]);const k=view.w/svg.clientWidth;view.x-=(mid[0]-last.mid[0])*k;view.y-=(mid[1]-last.mid[1])*k;setVB()}
+    last={dist,mid};moved+=10}});
+const up=e=>{ptr.delete(e.pointerId);if(ptr.size<2)last=null;if(!ptr.size)svg.classList.remove("drag")};
+svg.addEventListener("pointerup",e=>{if(moved<6){const g=e.target.closest(".mk");if(g)pick(g.dataset.k,true,false)}up(e)});
+svg.addEventListener("pointercancel",up);
+svg.addEventListener("wheel",e=>{e.preventDefault();const c=toUnits(e.clientX,e.clientY);zoom(e.deltaY>0?1.2:1/1.2,c[0],c[1])},{passive:false});
+$("zin").onclick=()=>zoom(1/1.5);$("zout").onclick=()=>zoom(1.5);
+$("zfit").onclick=()=>{const d=DAYS.find(d=>d.id==cur);fitTo(d?dayPts(d):Object.values(GEO.pts))};
+const ro=new ResizeObserver(()=>{if(svg.clientWidth){const d=DAYS.find(d=>d.id==cur);fitTo(d?dayPts(d):Object.values(GEO.pts))}});ro.observe($("mapwrap"));
+
+/* trip clock (Escocia en diciembre = UTC) */
+function nowInfo(){const n=new Date();const iso=n.toISOString().slice(0,10);return{date:iso,m:n.getUTCHours()*60+n.getUTCMinutes()}}
+const DATE={dia1:"2026-12-13",dia2:"2026-12-14",planb:"2026-12-14"};
+
+/* render */
+function progress(){
+  const day=DAYS.find(d=>d.id==cur);const off=navigator.onLine===false?'<span class="net">Sin cobertura</span>':"";
+  if(!day){const n=TIPS.before.filter((_,i)=>done["tip-"+i]).length;$("prog").innerHTML=`<b>${n}</b> de ${TIPS.before.length} preparativos${off}`;return}
+  const n=day.stops.filter(s=>done[s.k]).length;$("prog").innerHTML=`<b>${n}</b> de ${day.stops.length} paradas${off}`}
+function sunbar(day){
+  const now=nowInfo();const live=DATE[day.id]==now.date&&now.m>=T0&&now.m<=T1;
+  const seg=(a,b,c)=>`<span style="left:${pct(a)};width:calc(${pct(b)} - ${pct(a)});background:${c}"></span>`;
+  const ticks=day.stops.map(s=>`<span class="tk${sel==s.k?" sel":""}" style="left:${pct(mins(s.t))}"></span>`).join("");
+  let left="";if(live){const r=SUN[1]-now.m;left=r>0?`Quedan <b>${Math.floor(r/60)} h ${r%60} min</b> de sol`:now.m<SUN[2]?"Hora azul: últimos minutos de luz":"Ya es de noche"}
+  return `<div class="sun" aria-label="Horas de luz del día"><div class="sunbar">${seg(SUN[3],SUN[0],"var(--dusk)")}${seg(SUN[0],SUN[1],"var(--day)")}${seg(SUN[1],SUN[2],"var(--dusk)")}${ticks}${live?`<span class="now" style="left:${pct(now.m)}" title="Ahora"></span>`:""}</div>
+  <div class="sunlab"><span>7:00</span><span>amanece <b>8:50</b></span><span>ocaso <b>15:35</b></span><span>noche <b>16:25</b></span><span>23:30</span></div>${left?`<div class="sunlab" style="justify-content:flex-start">${left}</div>`:""}</div>`}
+function nextBox(day){
+  const nx=day.stops.find(s=>!done[s.k]);
+  if(!nx)return `<div class="nextbox"><div><div class="k">Día completado</div><div class="v">Todas las paradas marcadas</div></div></div>`;
+  return `<div class="nextbox"><div><div class="k">Siguiente parada sin marcar</div><div class="v">${esc(nx.t)} · ${esc(nx.n)}</div></div><a class="btn pri" href="${nav(nx.q)}" target="_blank" rel="noopener">Navegar ahí</a></div>`}
+function stopHTML(s,i,day){
+  const d=done[s.k];const navs=s.q2?`<a class="btn pri" href="${nav(s.q)}" target="_blank" rel="noopener">Ir a Aberdeen (A)</a><a class="btn pri" href="${nav(s.q2[1])}" target="_blank" rel="noopener">Ir a Dundee (B)</a>`:`<a class="btn pri" href="${nav(s.q)}" target="_blank" rel="noopener">Navegar</a>`;
+  return `<li class="stop${d?" done":""}${sel==s.k?" sel":""}" id="s-${s.k}" style="--c:${col[s.l]}">
+  <div class="time">${esc(s.t)}</div>
+  <div class="body"><div class="row1"><span class="num">${i+1}</span><h3>${esc(s.n)}</h3></div>
+  <div class="tags"><span class="tag l">${lname[s.l]}</span>${s.price?`<span class="tag">${esc(s.price)}</span>`:""}</div>
+  <p>${esc(s.d)}</p>
+  <div class="acts">${navs}<button class="btn" data-show="${s.k}">Ver en el mapa</button><a class="btn" href="${gm(s.q)}" target="_blank" rel="noopener">Fotos y ficha</a></div>
+  <label class="chk"><input type="checkbox" data-k="${s.k}" ${d?"checked":""}> Visitado</label></div>
+  ${s.next&&i<day.stops.length-1?`<div class="next">Siguiente tramo: ${esc(s.next)}</div>`:""}</li>`}
+function renderDay(day){
+  return `<div class="dayhead"><h2>${esc(day.title)}</h2><p>${esc(day.meta)}</p></div>${sunbar(day)}${nextBox(day)}
+  ${day.snow?`<div class="note snow">${esc(day.snow)}${day.id=="dia2"?` <a href="#planb">Ver plan B</a>`:""}</div>`:""}
+  <ol class="stops">${day.stops.map((s,i)=>stopHTML(s,i,day)).join("")}</ol>
+  ${day.note?`<div class="note">${esc(day.note)}</div>`:""}
+  <h3 style="font:700 20px/1.1 'Barlow Condensed',sans-serif;margin:22px 0 0">Navegación por tramos</h3>
+  <div class="navlegs">${day.legs.map(([a,u])=>`<a class="btn" href="${u}" target="_blank" rel="noopener">${esc(a)}</a>`).join("")}</div>
+  <p class="small">Los botones abren Google Maps con la ruta en coche. Horarios aproximados.</p>`}
+function renderTips(){
+  return `<div class="tips"><div class="dayhead"><h2>Para los conductores</h2><p>Nissan Juke manual · kilometraje ilimitado · dos conductores</p></div>
+  <ul>${TIPS.drive.map(([a,b])=>`<li><b>${esc(a)}</b> ${esc(b)}</li>`).join("")}</ul>
+  <h3>Antes de salir</h3><ul>${TIPS.before.map((t,i)=>`<li><label class="chk"><input type="checkbox" data-k="tip-${i}" ${done["tip-"+i]?"checked":""}> <span>${esc(t)}</span></label></li>`).join("")}</ul>
+  <h3>Sin cobertura</h3><div class="offst${OFF.state=="ok"?" ok":""}" id="offst">${esc(OFF.msg)}</div><ul>${OFF.state=="ok"||OFF.state=="wait"?`<li><b>iPhone:</b> abrid el enlace en Safari, botón Compartir y «Añadir a pantalla de inicio». Abridla una vez desde el icono con cobertura.</li><li><b>Android:</b> en Chrome, menú ⋮ e «Instalar aplicación» (o «Añadir a pantalla de inicio»).</li>`:""}<li>La app entera, mapa incluido, va dentro de la página. Las marcas de «Visitado» se guardan en cada móvil.</li><li>La navegación paso a paso es de Google Maps: descargad antes el mapa sin conexión de las Highlands en la app de Google Maps.</li></ul>
+  <h3>Empezar de cero</h3><div id="resetbox">${confirmReset?`<p style="margin:0">¿Borrar todas las marcas de este móvil?</p><div class="confirm"><button class="btn pri" id="rs-yes">Sí, borrar</button><button class="btn" id="rs-no">Cancelar</button></div>`:`<button class="btn" id="rs">Borrar todas las marcas</button>`}</div>
+  <p class="small">Horarios aproximados. Horas de sol: timeanddate (Highlands, diciembre). Precios y horarios de invierno consultados en noviembre de 2026 en las webs oficiales de Historic Environment Scotland, National Trust for Scotland y Dunnottar Castle. Mapa: Natural Earth; rutas: OpenStreetMap (OSRM).</p></div>`}
+function render(){
+  const day=DAYS.find(d=>d.id==cur);
+  $("content").innerHTML=day?renderDay(day):renderTips();
+  progress();drawOverlay()}
+function go(id,keepScroll){
+  if(!TABS.some(t=>t.id==id))id="dia1";
+  const changed=cur!=id;cur=id;sel=null;confirmReset=false;
+  TABS.forEach(t=>$("tab-"+t.id).setAttribute("aria-selected",t.id==id));
+  try{localStorage.setItem(KEY+"-tab",id)}catch(e){}
+  if(location.hash.slice(1)!=id)history.replaceState(null,"","#"+id);
+  drawRoute();render();
+  if(changed){$("list").scrollTop=0;const d=DAYS.find(d=>d.id==id);fitTo(d?dayPts(d):Object.values(GEO.pts))}}
+function pick(k,scrollList,center){
+  sel=sel==k&&!center?null:k;render();
+  const day=DAYS.find(d=>d.id==cur);const s=day&&day.stops.find(s=>s.k==k);
+  if(sel&&scrollList){const el=$("s-"+k);el&&el.querySelector(".body").scrollIntoView({behavior:"smooth",block:"nearest"})}
+  if(sel&&center&&s){const p=GEO.pts[s.pt];const w=Math.min(view.w,60);const h=w*svg.clientHeight/svg.clientWidth;view={x:p[0]-w/2,y:p[1]-h/2,w,h};setVB();
+    const el=$("s-"+k);el&&el.scrollIntoView({behavior:"smooth",block:"start"})}}
+$("content").addEventListener("change",e=>{const k=e.target.dataset.k;if(!k)return;if(e.target.checked)done[k]=Date.now();else delete done[k];save();
+  const li=e.target.closest(".stop");if(li){li.classList.toggle("done",e.target.checked);const day=DAYS.find(d=>d.id==cur);const nb=$("content").querySelector(".nextbox");if(nb)nb.outerHTML=nextBox(day)}
+  progress();drawOverlay()});
+$("content").addEventListener("click",e=>{
+  const b=e.target.closest("[data-show]");if(b){pick(b.dataset.show,false,true);return}
+  if(e.target.id=="rs"){confirmReset=true;render()}
+  else if(e.target.id=="rs-no"){confirmReset=false;render()}
+  else if(e.target.id=="rs-yes"){done={};save();confirmReset=false;render()}
+  const a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();go(a.getAttribute("href").slice(1))}});
+addEventListener("hashchange",()=>go(location.hash.slice(1)));
+let start=location.hash.slice(1);if(!start){try{start=localStorage.getItem(KEY+"-tab")}catch(e){}}
+if(!start){const n=nowInfo();start=n.date=="2026-12-14"?"dia2":"dia1"}
+go(start);
+setInterval(()=>{const day=DAYS.find(d=>d.id==cur);if(day){const sb=$("content").querySelector(".sun");if(sb)sb.outerHTML=sunbar(day)}},60000);
+const net=()=>progress();
+addEventListener("online",net);addEventListener("offline",net);
+function setOff(state,msg){OFF.state=state;OFF.msg=msg;const el=$("offst");if(el){el.textContent=msg;el.classList.toggle("ok",state=="ok")}}
+try{if("serviceWorker" in navigator&&(location.protocol=="https:"||location.hostname=="localhost")&&!/claude|anthropic|usercontent/.test(location.hostname)){
+  setOff("wait","Guardando la app en este móvil…");
+  navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(()=>setOff("ok","✓ Guardada en este móvil: funciona sin cobertura.")).catch(()=>setOff("no","No se ha podido guardar para usar sin conexión. Dejad la pestaña abierta."))}}catch(e){}
+}
+</script>
