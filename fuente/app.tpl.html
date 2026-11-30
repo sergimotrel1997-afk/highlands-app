@@ -15,7 +15,7 @@
 --line:light-dark(#dfe5ea,#253244);--card:light-dark(#ffffff,#121b28);--soft:light-dark(#f2f5f7,#162131);
 --band:#1b2a5c;--bandInk:#ffffff;
 --sea:light-dark(#c4dfe9,#0e2233);--land:light-dark(#f6f4ee,#1a2432);--coast:light-dark(#9fbcc8,#2b4054);--loch:light-dark(#8fc0d6,#1e4864);
---day:light-dark(#d99400,#f3b52a);--dusk:light-dark(#c03a7c,#e563a0);--night:light-dark(#2d4597,#8299ff);
+--day:light-dark(#d99400,#f3b52a);--dawn:light-dark(#e2642a,#ff9257);--dusk:light-dark(#c03a7c,#e563a0);--night:light-dark(#2d4597,#8299ff);
 --ok:light-dark(#18794e,#4cc38a);--amb:light-dark(#a35c00,#f0a040);--bad:light-dark(#b42318,#ff7b6e);--fuel:light-dark(#0f766e,#2dd4bf);--wc:light-dark(#6d28d9,#a78bfa);--acc:var(--dusk)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -136,7 +136,7 @@ ol.stops{list-style:none;margin:0;padding:0}
 .main{grid-template-rows:none;grid-template-columns:minmax(0,1.15fr) minmax(380px,1fr)}
 .mapwrap{border-bottom:0;border-right:1px solid var(--line)}
 }
-@media(max-width:520px){.tabs button small{display:none}.tabs button{padding:10px 11px;font-size:16px}
+@media(max-width:520px){.sunlab .edge{display:none}.tabs button small{display:none}.tabs button{padding:10px 11px;font-size:16px}
 .stop .time{font-size:19px;width:2.7em}.stop{column-gap:10px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
@@ -150,7 +150,7 @@ ol.stops{list-style:none;margin:0;padding:0}
   <div class="mapwrap" id="mapwrap">
     <svg id="map" aria-label="Mapa de la ruta"><g id="g-base"></g><g id="g-legs"></g><g id="g-lab"></g><g id="g-mk"></g></svg>
     <div class="layers" id="layers"></div><div class="poibox" id="poibox" hidden></div><div class="zhint" id="zhint" hidden>Acercad para ver gasolineras y baños</div><div class="mapctl"><button id="zin" aria-label="Acercar">+</button><button id="zout" aria-label="Alejar">−</button><button id="zfit" aria-label="Ver la ruta entera" style="font-size:15px">⤢</button></div>
-    <div class="legend"><span><i style="background:var(--day)"></i>Con luz</span><span><i style="background:var(--dusk)"></i>Atardecer</span><span><i style="background:var(--night)"></i>De noche</span></div>
+    <div class="legend"><span><i style="background:var(--dawn)"></i>Amanecer</span><span><i style="background:var(--day)"></i>Con luz</span><span><i style="background:var(--dusk)"></i>Atardecer</span><span><i style="background:var(--night)"></i>De noche</span></div>
   </div>
   <div class="list" id="list"><div class="inner" id="content"></div></div>
 </div>
@@ -159,9 +159,14 @@ ol.stops{list-style:none;margin:0;padding:0}
 <script>
 {
 const GEO=__GEO__;
-const gm=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
-const nav=q=>"https://www.google.com/maps/dir/?api=1&travelmode=driving&destination="+encodeURIComponent(q);
-const dir=(o,d,w)=>"https://www.google.com/maps/dir/?api=1&travelmode=driving&origin="+encodeURIComponent(o)+"&destination="+encodeURIComponent(d)+(w?"&waypoints="+encodeURIComponent(w.join("|")):"");
+/* coordenadas exactas del aparcamiento o apartadero donde parar */
+const Q2C={"Loch Lubnaig viewpoint": "56.2866,-4.28406", "Falls of Dochart Killin": "56.46424,-4.31935", "Green Welly Stop Tyndrum": "56.43832,-4.71183", "Loch Tulla viewpoint A82": "56.55558,-4.74628", "Buachaille Etive Mor viewpoint A82": "56.64779,-4.8658", "Three Sisters viewpoint Glencoe": "56.66776,-4.98698", "Glencoe Lochan car park": "56.68759,-5.09665", "Glencoe Lochan": "56.68759,-5.09665", "Fort William High Street": "56.81807,-5.10952", "Commando Memorial Spean Bridge": "56.89472,-4.93582", "Fort Augustus locks": "57.14655,-4.68225", "Fort Augustus": "57.14655,-4.68225", "Urquhart Castle": "57.30826,-4.46301", "Clava Cairns": "57.47343,-4.07207", "Ness Bank Inverness": "57.47384,-4.22932", "Inverness city centre": "57.47384,-4.22932", "Meikleour Beech Hedge": "56.53035,-3.36508", "Blairgowrie petrol station": "56.58901,-3.33376", "Spittal of Glenshee": "56.81416,-3.4673", "Glenshee Ski Centre": "56.88313,-3.41172", "Braemar village": "57.00586,-3.4006", "Braemar": "57.00586,-3.4006", "Linn of Dee car park": "56.98974,-3.54334", "Crathie Kirk": "57.0397,-3.21504", "Ballater": "57.04992,-3.04069", "Dunnottar Castle": "56.94526,-2.20542", "Stonehaven Harbour": "56.96108,-2.20201", "Stonehaven": "56.96108,-2.20201", "The Hermitage Dunkeld": "56.56092,-3.60788", "Killiecrankie Visitor Centre": "56.7424,-3.7716", "Queen's View Loch Tummel": "56.71903,-3.82229", "Pitlochry Dam": "56.70127,-3.73989", "Pitlochry": "56.70127,-3.73989"};
+const fx=q=>Q2C[q]||q;
+const PHN={"lubnaig": "Loch Lubnaig", "dochart": "Falls of Dochart", "welly": "The Green Welly Stop Tyndrum", "tulla": "Loch Tulla", "buachaille": "Buachaille Etive Mòr", "sisters": "Three Sisters of Glen Coe", "lochan": "Glencoe Lochan", "fortwilliam": "Fort William", "commando": "Commando Memorial", "augustus": "Fort Augustus Locks", "urquhart": "Urquhart Castle", "clava": "Clava Cairns", "nessbank": "Ness Islands Inverness", "hootananny": "Hootananny Inverness", "waverley": "Edinburgh Waverley", "queensferry": "Queensferry Crossing", "meikleour": "Meikleour Beech Hedges", "blairgowrie": "Blairgowrie", "spittal": "Spittal of Glenshee", "glenshee": "Cairnwell Pass", "braemar": "Braemar", "linndee": "Linn of Dee", "crathie": "Crathie Kirk", "ballater": "Ballater", "dunnottar": "Dunnottar Castle", "warmem": "Stonehaven War Memorial", "harbour": "Stonehaven Harbour", "dundeevna": "V&A Dundee", "dunkeld": "Dunkeld Cathedral", "hermitage": "The Hermitage Dunkeld", "killiecrankie": "Soldier's Leap Killiecrankie", "queensview": "Queen's View Loch Tummel", "pitdam": "Pitlochry Dam Fish Ladder"};
+const ph=s=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(PHN[s.pt]||s.q);
+const gm=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(fx(q));
+const nav=q=>"https://www.google.com/maps/dir/?api=1&travelmode=driving&destination="+encodeURIComponent(fx(q));
+const dir=(o,d,w)=>"https://www.google.com/maps/dir/?api=1&travelmode=driving&origin="+encodeURIComponent(fx(o))+"&destination="+encodeURIComponent(fx(d))+(w?"&waypoints="+encodeURIComponent(w.map(fx).join("|")):"");
 const AB_TXT="A: Aberdeen (25 min al norte), ciudad de granito con luces navideñas, Marischal College iluminado y el barrio pesquero de Footdee. B: Dundee (55 min, de camino), museo V&A y barco RRS Discovery iluminados.";
 const tail=(p,extraAB)=>[
  {t:p[0],n:"Dunnottar Castle",l:"dusk",price:"Gratis desde fuera",q:"Dunnottar Castle",pt:"dunnottar",d:p[3],next:"5 min"},
@@ -229,8 +234,8 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
 let cur=null,sel=null,confirmReset=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
-const col={day:"var(--day)",dusk:"var(--dusk)",night:"var(--night)"};
-const lname={day:"Con luz",dusk:"Atardecer",night:"De noche"};
+const col={dawn:"var(--dawn)",day:"var(--day)",dusk:"var(--dusk)",night:"var(--night)"};
+const lname={dawn:"Amanecer",day:"Con luz",dusk:"Atardecer",night:"De noche"};
 const mins=t=>{const[a,b]=t.split(":").map(Number);return a*60+b};
 const T0=mins("7:00"),T1=mins("23:30"),SUN=[mins("8:50"),mins("15:35"),mins("16:25"),mins("8:05")];
 const pct=m=>((m-T0)/(T1-T0)*100).toFixed(2)+"%";
@@ -258,7 +263,7 @@ function zoom(f,cx,cy){
   const nw=Math.min(Math.max(view.w*f,6),420);const k=nw/view.w;
   cx??=view.x+view.w/2;cy??=view.y+view.h/2;
   view={x:cx-(cx-view.x)*k,y:cy-(cy-view.y)*k,w:nw,h:view.h*k};setVB()}
-function phaseAt(m){return m<SUN[3]||m>=SUN[2]?"night":(m<SUN[0]||m>=SUN[1])?"dusk":"day"}
+function phaseAt(m){return m<SUN[3]||m>=SUN[2]?"night":m<SUN[0]?"dawn":m>=SUN[1]?"dusk":"day"}
 function drawRoute(){
   const day=DAYS.find(d=>d.id==cur);const g=$("g-legs");if(!day){g.innerHTML="";return}
   let h="",c="";
@@ -389,8 +394,8 @@ function sunbar(day){
   const seg=(a,b,c)=>`<span style="left:${pct(a)};width:calc(${pct(b)} - ${pct(a)});background:${c}"></span>`;
   const ticks=day.stops.map(s=>`<span class="tk${sel==s.k?" sel":""}" style="left:${pct(mins(s.t))}"></span>`).join("");
   let left="";if(live){const r=SUN[1]-now.m;left=r>0?`Quedan <b>${Math.floor(r/60)} h ${r%60} min</b> de sol`:now.m<SUN[2]?"Hora azul: últimos minutos de luz":"Ya es de noche"}
-  return `<div class="sun" aria-label="Horas de luz del día"><div class="sunbar">${seg(SUN[3],SUN[0],"var(--dusk)")}${seg(SUN[0],SUN[1],"var(--day)")}${seg(SUN[1],SUN[2],"var(--dusk)")}${ticks}${live?`<span class="now" style="left:${pct(now.m)}" title="Ahora"></span>`:""}</div>
-  <div class="sunlab"><span>7:00</span><span>amanece <b>8:50</b></span><span>ocaso <b>15:35</b></span><span>noche <b>16:25</b></span><span>23:30</span></div>${left?`<div class="sunlab" style="justify-content:flex-start">${left}</div>`:""}</div>`}
+  return `<div class="sun" aria-label="Horas de luz del día"><div class="sunbar">${seg(SUN[3],SUN[0],"var(--dawn)")}${seg(SUN[0],SUN[1],"var(--day)")}${seg(SUN[1],SUN[2],"var(--dusk)")}${ticks}${live?`<span class="now" style="left:${pct(now.m)}" title="Ahora"></span>`:""}</div>
+  <div class="sunlab"><span class="edge">7:00</span><span>alba <b>8:05</b></span><span>amanece <b>8:50</b></span><span>ocaso <b>15:35</b></span><span>noche <b>16:25</b></span><span class="edge">23:30</span></div>${left?`<div class="sunlab" style="justify-content:flex-start">${left}</div>`:""}</div>`}
 function nextBox(day){
   const nx=day.stops.find(s=>!done[s.k]);
   if(!nx)return `<div class="nextbox"><div><div class="k">Día completado</div><div class="v">Todas las paradas marcadas</div></div></div>`;
@@ -402,7 +407,7 @@ function stopHTML(s,i,day){
   <div class="body"><div class="row1"><span class="num">${i+1}</span><h3>${esc(s.n)}</h3></div>
   <div class="tags"><span class="tag l">${lname[s.l]}</span>${s.price?`<span class="tag">${esc(s.price)}</span>`:""}</div>
   <p>${esc(s.d)}</p>${(w=>w?`<div class="wx">Previsión a las ${esc(s.t)}: <b>${esc(wxLine(w))}</b></div>`:"")(wxAt(s.pt,DATE[day.id],s.t))}
-  <div class="acts">${navs}<button class="btn" data-show="${s.k}">Ver en el mapa</button><a class="btn" href="${gm(s.q)}" target="_blank" rel="noopener">Fotos y ficha</a></div>
+  <div class="acts">${navs}<button class="btn" data-show="${s.k}">Ver en el mapa</button><a class="btn" href="${ph(s)}" target="_blank" rel="noopener">Fotos y ficha</a></div>
   <label class="chk"><input type="checkbox" data-k="${s.k}" ${d?"checked":""}> Visitado</label></div>
   ${s.next&&i<day.stops.length-1?`<div class="next">Siguiente tramo: ${esc(s.next)}</div>`:""}</li>`}
 function renderDay(day){
