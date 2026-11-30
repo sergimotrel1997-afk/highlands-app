@@ -53,7 +53,7 @@ svg text{paint-order:stroke;stroke:var(--land);stroke-linejoin:round}
 .mk.sel circle.ring{fill:none;stroke:var(--ink)}
 .mapctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
 .mapctl button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:20px;font-weight:600;cursor:pointer;box-shadow:0 1px 3px #0002}
-.legend{position:absolute;left:10px;bottom:10px;display:flex;gap:10px;flex-wrap:wrap;background:color-mix(in srgb,var(--card) 88%,transparent);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600}
+.legend{position:absolute;left:10px;bottom:16px;display:flex;gap:10px;flex-wrap:wrap;background:color-mix(in srgb,var(--card) 88%,transparent);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600}
 .legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
 .list{overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
 .inner{padding:16px max(4vw,16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(4vw,16px,env(safe-area-inset-left,0px));max-width:760px}
@@ -112,9 +112,19 @@ ol.stops{list-style:none;margin:0;padding:0}
 .poi text{fill:#fff;stroke:none;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .poi rect{cursor:pointer}
 .star{fill:var(--day);stroke:var(--land)}
-.poibox{position:absolute;left:10px;right:60px;bottom:46px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 2px 10px #0003;font-size:15px;max-width:360px}
+.poibox{position:absolute;left:10px;right:60px;bottom:52px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 2px 10px #0003;font-size:15px;max-width:360px}
 .mute{color:var(--mute)}
-.zhint{position:absolute;left:10px;bottom:48px;font-size:12.5px;font-weight:600;background:color-mix(in srgb,var(--card) 88%,transparent);padding:3px 8px;border-radius:8px}
+.mapctl svg{position:static;width:22px;height:22px;display:block;margin:auto;pointer-events:none;cursor:pointer}
+.mmenu{position:absolute;right:58px;top:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 10px #0003;padding:6px;display:flex;flex-direction:column;gap:4px;z-index:3}
+.mmenu button{display:flex;align-items:center;gap:8px;border:1px solid transparent;background:transparent;border-radius:8px;padding:6px 10px;font:600 14px/1 Barlow,sans-serif;color:var(--ink);min-height:40px;cursor:pointer;text-align:left}
+.mmenu button[aria-pressed=true]{border-color:var(--ink);background:var(--soft)}
+.mmenu i{width:28px;height:28px;border-radius:6px;display:inline-block;flex:0 0 auto;border:1px solid var(--line)}
+.mi-plano{background:var(--land)}.mi-relieve{background:linear-gradient(135deg,#c4d6aa,#b49e80 55%,#f3f3f5)}.mi-sat{background:linear-gradient(135deg,#2f4a2a,#56643c 50%,#8c8a7a)}
+.attr{position:absolute;right:0;bottom:0;font-size:9.5px;line-height:1.25;color:var(--mute);background:color-mix(in srgb,var(--card) 80%,transparent);padding:1px 5px;border-radius:4px;pointer-events:none}
+.sat-ko{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600;box-shadow:0 2px 10px #0003;max-width:80%;text-align:center}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .relief{filter:brightness(.62) saturate(.85)}}
+:root[data-theme=dark] .relief{filter:brightness(.62) saturate(.85)}
+.zhint{position:absolute;left:10px;bottom:54px;font-size:12.5px;font-weight:600;background:color-mix(in srgb,var(--card) 88%,transparent);padding:3px 8px;border-radius:8px}
 .wx{margin-top:8px;font-size:14.5px;color:var(--mute)}
 .wx b{color:var(--ink);font-weight:600}
 .livebar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:16px 0 0;font-size:14px;color:var(--mute)}
@@ -149,7 +159,7 @@ ol.stops{list-style:none;margin:0;padding:0}
 <div class="main" id="main">
   <div class="mapwrap" id="mapwrap">
     <svg id="map" aria-label="Mapa de la ruta"><g id="g-base"></g><g id="g-legs"></g><g id="g-lab"></g><g id="g-mk"></g></svg>
-    <div class="layers" id="layers"></div><div class="poibox" id="poibox" hidden></div><div class="zhint" id="zhint" hidden>Acercad para ver gasolineras y baños</div><div class="mapctl"><button id="zin" aria-label="Acercar">+</button><button id="zout" aria-label="Alejar">−</button><button id="zfit" aria-label="Ver la ruta entera" style="font-size:15px">⤢</button></div>
+    <div class="layers" id="layers"></div><div class="poibox" id="poibox" hidden></div><div class="zhint" id="zhint" hidden>Acercad para ver gasolineras y baños</div><div class="mapctl"><button id="zin" aria-label="Acercar">+</button><button id="zout" aria-label="Alejar">−</button><button id="zfit" aria-label="Ver la ruta entera" style="font-size:15px">⤢</button><button id="zmode" aria-label="Tipo de mapa" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg></button></div><div class="mmenu" id="mmenu" hidden></div><div class="attr" id="attr" hidden></div><div class="sat-ko" id="satko" hidden>El satélite necesita cobertura. Sin conexión, usad Relieve.</div>
     <div class="legend"><span><i style="background:var(--dawn)"></i>Amanecer</span><span><i style="background:var(--day)"></i>Con luz</span><span><i style="background:var(--dusk)"></i>Atardecer</span><span><i style="background:var(--night)"></i>De noche</span></div>
   </div>
   <div class="list" id="list"><div class="inner" id="content"></div></div>
@@ -159,6 +169,7 @@ ol.stops{list-style:none;margin:0;padding:0}
 <script>
 {
 const GEO=__GEO__;
+const RELIEF=__RELIEF__;
 /* coordenadas exactas del aparcamiento o apartadero donde parar */
 const Q2C={"Loch Lubnaig viewpoint": "56.2866,-4.28406", "Falls of Dochart Killin": "56.46424,-4.31935", "Green Welly Stop Tyndrum": "56.43832,-4.71183", "Loch Tulla viewpoint A82": "56.55558,-4.74628", "Buachaille Etive Mor viewpoint A82": "56.64779,-4.8658", "Three Sisters viewpoint Glencoe": "56.66776,-4.98698", "Glencoe Lochan car park": "56.68759,-5.09665", "Glencoe Lochan": "56.68759,-5.09665", "Fort William High Street": "56.81807,-5.10952", "Commando Memorial Spean Bridge": "56.89472,-4.93582", "Fort Augustus locks": "57.14655,-4.68225", "Fort Augustus": "57.14655,-4.68225", "Urquhart Castle": "57.30826,-4.46301", "Clava Cairns": "57.47343,-4.07207", "Ness Bank Inverness": "57.47384,-4.22932", "Inverness city centre": "57.47384,-4.22932", "Meikleour Beech Hedge": "56.53035,-3.36508", "Blairgowrie petrol station": "56.58901,-3.33376", "Spittal of Glenshee": "56.81416,-3.4673", "Glenshee Ski Centre": "56.88313,-3.41172", "Braemar village": "57.00586,-3.4006", "Braemar": "57.00586,-3.4006", "Linn of Dee car park": "56.98974,-3.54334", "Crathie Kirk": "57.0397,-3.21504", "Ballater": "57.04992,-3.04069", "Dunnottar Castle": "56.94526,-2.20542", "Stonehaven Harbour": "56.96108,-2.20201", "Stonehaven": "56.96108,-2.20201", "The Hermitage Dunkeld": "56.56092,-3.60788", "Killiecrankie Visitor Centre": "56.7424,-3.7716", "Queen's View Loch Tummel": "56.71903,-3.82229", "Pitlochry Dam": "56.70127,-3.73989", "Pitlochry": "56.70127,-3.73989"};
 const fx=q=>Q2C[q]||q;
@@ -247,10 +258,38 @@ $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)g
 
 /* map */
 const svg=$("map"),NS="http://www.w3.org/2000/svg";
-$("g-base").innerHTML=`<path class="land" vector-effect="non-scaling-stroke" d="${GEO.land}"/><path class="lake" d="${GEO.lakes}"/>`;
+$("g-base").innerHTML=`<defs><clipPath id="lclip"><path d="${GEO.land}"/></clipPath></defs><path class="land" vector-effect="non-scaling-stroke" d="${GEO.land}"/><g id="g-rel" clip-path="url(#lclip)"><image class="relief" id="rel-lo" href="${RELIEF.lo}" x="${RELIEF.box[0]}" y="${RELIEF.box[1]}" width="${RELIEF.box[2]}" height="${RELIEF.box[3]}" preserveAspectRatio="none"/></g><path class="lake" d="${GEO.lakes}"/><g id="g-sat"></g>`;
+/* tipo de mapa: plano, relieve (propio, sin conexión) o satélite (Esri, con cobertura) */
+let MAPM="relieve";try{MAPM=localStorage.getItem(KEY+"-mapa")||"relieve"}catch(e){}
+let relHi=false;
+function loadRelHi(){if(relHi)return;relHi=true;const im=new Image();im.onload=()=>{const e=document.createElementNS(NS,"image");["x","y","width","height"].forEach((a,i)=>e.setAttribute(a,RELIEF.box[i]));e.setAttribute("preserveAspectRatio","none");e.setAttribute("class","relief");e.setAttribute("href",RELIEF.hi);$("g-rel").appendChild(e)};im.src=RELIEF.hi}
+function mapMode(m){MAPM=m;try{localStorage.setItem(KEY+"-mapa",m)}catch(e){}
+  $("g-rel").style.display=m=="relieve"?"":"none";if(m=="relieve")setTimeout(loadRelHi,400);
+  const a=$("attr");a.hidden=m=="plano";a.textContent=m=="sat"?"Imágenes © Esri, Maxar, Earthstar Geographics":"Relieve: Copernicus DEM © DLR, Airbus (UE/ESA)";
+  if(m!="sat"){satT.forEach(e=>e.remove());satT.clear();$("satko").hidden=true}
+  $("mmenu").innerHTML=[["plano","Plano"],["relieve","Relieve"],["sat","Satélite"]].map(([k,n])=>`<button data-m="${k}" aria-pressed="${k==m}"><i class="mi-${k}"></i>${n}</button>`).join("");
+  drawSat()}
+const satT=new Map();let satKo=0;
+const KXm=Math.cos(56.7*Math.PI/180)*111.32;
+function drawSat(){if(MAPM!="sat")return;
+  const lon0=view.x/KXm-4,lon1=(view.x+view.w)/KXm-4,lat0=56.7-(view.y+view.h)/111.32,lat1=56.7-view.y/111.32;
+  const dpr=Math.min(devicePixelRatio||1,2);let z=Math.ceil(Math.log2(40075*Math.cos(57*Math.PI/180)*pxPerUnit()*dpr/256));z=Math.max(5,Math.min(17,z));
+  const tx=(lon,z)=>Math.floor((lon+180)/360*2**z),ty=(lat,z)=>{const r=lat*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z)};
+  let x0,x1,y0,y1;for(;;){x0=tx(lon0,z);x1=tx(lon1,z);y0=ty(lat1,z);y1=ty(lat0,z);if((x1-x0+1)*(y1-y0+1)<=90||z<=5)break;z--}
+  const tlon=(x,z)=>x/2**z*360-180,tlat=(y,z)=>{const n=Math.PI-2*Math.PI*y/2**z;return 180/Math.PI*Math.atan(Math.sinh(n))};
+  const want=new Set(),g=$("g-sat");
+  const add=(z,x,y)=>{const k=z+"/"+y+"/"+x;want.add(k);if(satT.has(k))return;const a=proj(tlat(y,z),tlon(x,z)),b=proj(tlat(y+1,z),tlon(x+1,z));
+    const e=document.createElementNS(NS,"image");e.setAttribute("x",a[0]);e.setAttribute("y",a[1]);e.setAttribute("width",b[0]-a[0]+.002*(b[0]-a[0]));e.setAttribute("height",b[1]-a[1]+.002*(b[1]-a[1]));e.setAttribute("preserveAspectRatio","none");
+    e.onerror=()=>{if(++satKo>3)$("satko").hidden=false};e.onload=()=>{satKo=0;$("satko").hidden=true};
+    e.setAttribute("href","https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/"+k);e.dataset.z=z;
+    if(z<=7)g.prepend(e);else g.appendChild(e);satT.set(k,e)};
+  for(let x=tx(-7.2,7);x<=tx(-1,7);x++)for(let y=ty(58.4,7);y<=ty(55.3,7);y++)add(7,x,y);
+  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)add(z,x,y);
+  satT.forEach((e,k)=>{if(!want.has(k)){e.remove();satT.delete(k)}})}
+let satRaf=0;
 let view={x:0,y:0,w:200,h:200};
 const pxPerUnit=()=>svg.clientWidth/view.w;
-function setVB(){svg.setAttribute("viewBox",`${view.x} ${view.y} ${view.w} ${view.h}`);drawOverlay()}
+function setVB(){svg.setAttribute("viewBox",`${view.x} ${view.y} ${view.w} ${view.h}`);drawOverlay();if(MAPM=="sat"){clearTimeout(satRaf);satRaf=setTimeout(drawSat,120)}}
 function fitTo(pts){
   const W=svg.clientWidth||400,H=svg.clientHeight||300;if(!pts.length)return;
   const x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));
@@ -315,7 +354,10 @@ const DATE={dia1:"2026-12-13",dia2:"2026-12-14",planb:"2026-12-14"};
 /* ===== datos fijos extra ===== */
 const LL=__LL__;LL.drumochter=[56.866,-4.235];LL.abbeach=[57.156,-2.077];
 const POIS=__POIS__;
+$("zmode").onclick=()=>{const m=$("mmenu");m.hidden=!m.hidden;$("zmode").setAttribute("aria-expanded",!m.hidden)};
+$("mmenu").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;mapMode(b.dataset.m);$("mmenu").hidden=true;$("zmode").setAttribute("aria-expanded","false")});
 const proj=(lat,lon)=>[(lon+4)*Math.cos(56.7*Math.PI/180)*111.32,-(lat-56.7)*111.32];
+mapMode(MAPM);
 GEO.pts.drumochter=proj(...LL.drumochter);GEO.pts.abbeach=proj(...LL.abbeach);
 const PASSES={dia1:[{n:"Rannoch Moor (A82)",pt:"tulla",t:"11:00"},{n:"Glencoe (A82)",pt:"sisters",t:"11:45"},{n:"Drumochter (A9), a la vuelta",pt:"drumochter",t:"20:30"}],
  dia2:[{n:"Spittal of Glenshee (A93)",pt:"spittal",t:"10:15"},{n:"Paso de Cairnwell (A93)",pt:"glenshee",t:"10:30"},{n:"Braemar (A93)",pt:"braemar",t:"11:00"}],
@@ -425,7 +467,7 @@ function renderTips(){
   <h3>Antes de salir</h3><ul>${TIPS.before.map((t,i)=>`<li><label class="chk"><input type="checkbox" data-k="tip-${i}" ${done["tip-"+i]?"checked":""}> <span>${esc(t)}</span></label></li>`).join("")}</ul>
   <h3>Sin cobertura</h3><div class="offst${OFF.state=="ok"?" ok":""}" id="offst">${esc(OFF.msg)}</div><ul>${OFF.state=="ok"||OFF.state=="wait"?`<li><b>iPhone:</b> abrid el enlace en Safari, botón Compartir y «Añadir a pantalla de inicio». Abridla una vez desde el icono con cobertura.</li><li><b>Android:</b> en Chrome, menú ⋮ e «Instalar aplicación» (o «Añadir a pantalla de inicio»).</li>`:""}<li>La app entera, mapa incluido, va dentro de la página. Las marcas de «Visitado» se guardan en cada móvil.</li><li>La navegación paso a paso es de Google Maps: descargad antes el mapa sin conexión de las Highlands en la app de Google Maps.</li></ul>
   <h3>Empezar de cero</h3><div id="resetbox">${confirmReset?`<p style="margin:0">¿Borrar todas las marcas de este móvil?</p><div class="confirm"><button class="btn pri" id="rs-yes">Sí, borrar</button><button class="btn" id="rs-no">Cancelar</button></div>`:`<button class="btn" id="rs">Borrar todas las marcas</button>`}</div>
-  <p class="small">Horarios aproximados. Horas de sol: timeanddate (Highlands, diciembre). Precios y horarios de invierno consultados en noviembre de 2026 en las webs oficiales de Historic Environment Scotland, National Trust for Scotland y Dunnottar Castle. Mapa: Natural Earth; rutas: OpenStreetMap (OSRM).</p></div>`}
+  <p class="small">Horarios aproximados. Horas de sol: timeanddate (Highlands, diciembre). Precios y horarios de invierno consultados en noviembre de 2026 en las webs oficiales de Historic Environment Scotland, National Trust for Scotland y Dunnottar Castle. Mapa: Natural Earth; rutas: OpenStreetMap (OSRM). Relieve: elaborado con Copernicus WorldDEM-90 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, proporcionado bajo COPERNICUS por la Unión Europea y la ESA. Satélite: Esri World Imagery (Esri, Maxar, Earthstar Geographics).</p></div>`}
 function render(){
   const day=DAYS.find(d=>d.id==cur);
   $("content").innerHTML=day?renderDay(day):renderTips();
